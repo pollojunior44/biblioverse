@@ -3,7 +3,7 @@
    RÔLE    : Gère la librairie et le cycle de vie d'un livre :
              - Construction des étagères + lanterne magique vers "À propos"
              - Son book.mp3 au survol, au clic sur une tranche et à la fermeture de l'aperçu
-             - Aperçu de couverture (zoom 2:3) + préchargement du livre
+             - Aperçu de couverture sans flash d'ancienne image + préchargement anticipé
              - Ouverture fluide + son page.mp3 + fondu vers la musique du livre
              - Double page de titre + son page.mp3 sur "Tourner la page"
              - Marque-page "Fermer le livre" + retour en fondu de theme.mp3
@@ -12,10 +12,21 @@
 window.LibrairieManager = (function () {
   var livreSelectionne = null;
   var dernierSonLivreMs = 0;
+  var couverturesPrechargees = {};
 
   var conteneurEtageresEl;
   var apercuFondEl, apercuImgEl, apercuTitreEl, apercuBoutonOuvrirEl;
   var voileEl, boutonFermerLivreEl, boutonTournerPageEl;
+
+  /**
+   * Précharge silencieusement la couverture d'un livre dès le survol de sa tranche.
+   */
+  function prechargerCouverture(url) {
+    if (!url || couverturesPrechargees[url]) return;
+    couverturesPrechargees[url] = true;
+    var img = new Image();
+    img.src = url;
+  }
 
   /**
    * Joue le bruitage de manipulation d'un livre (survol, clic tranche, rangement aperçu).
@@ -128,7 +139,7 @@ window.LibrairieManager = (function () {
       fondImg.draggable = false;
       etagereEl.appendChild(fondImg);
 
-      // Sur la 1re étagère : rend la lanterne à gauche de Zelda lumineuse et cliquable (sans bruit de page)
+      // Sur la 1re étagère : rend la lanterne à gauche de Zelda lumineuse et cliquable
       if (e === 0) {
         var boutonLanterne = document.createElement("button");
         boutonLanterne.type = "button";
@@ -169,15 +180,16 @@ window.LibrairieManager = (function () {
 
         boutonTranche.appendChild(imgTranche);
 
-        // Survol à la souris sur l'étagère -> joue book.mp3
-        boutonTranche.addEventListener("pointerenter", function (evenement) {
-          if (evenement.pointerType === "mouse") {
-            jouerSonLivre();
-          }
-        });
-
-        // Clic (ou toucher mobile) sur la tranche -> joue book.mp3 + ouvre l'aperçu
         (function (livreCourant) {
+          // Survol souris -> joue book.mp3 ET précharge déjà la couverture en arrière-plan
+          boutonTranche.addEventListener("pointerenter", function (evenement) {
+            prechargerCouverture(livreCourant.couverture);
+            if (evenement.pointerType === "mouse") {
+              jouerSonLivre();
+            }
+          });
+
+          // Clic (ou toucher mobile) -> joue book.mp3 + ouvre l'aperçu
           boutonTranche.addEventListener("click", function () {
             jouerSonLivre();
             ouvrirApercu(livreCourant);
@@ -192,16 +204,34 @@ window.LibrairieManager = (function () {
   }
 
   /**
-   * Affiche l'aperçu de couverture (ratio 2:3) et lance le préchargement
-   * des scènes du livre en arrière-plan.
+   * Affiche l'aperçu de couverture (ratio 2:3) sans jamais laisser apparaître
+   * la couverture du livre précédent, puis précharge les scènes du livre.
    */
   function ouvrirApercu(livre) {
     livreSelectionne = livre;
-    apercuImgEl.src = livre.couverture;
-    apercuImgEl.alt = "Couverture de " + livre.titre;
     apercuTitreEl.textContent = livre.titre;
     apercuBoutonOuvrirEl.classList.remove("en-ouverture");
     apercuFondEl.classList.remove("est-en-sortie");
+
+    // Masque l'image le temps qu'elle soit prête pour éviter tout flash d'ancien livre
+    apercuImgEl.onload = null;
+    apercuImgEl.classList.add("en-chargement");
+    apercuImgEl.removeAttribute("src");
+    apercuImgEl.alt = "Couverture de " + livre.titre;
+
+    var urlAttendue = livre.couverture;
+    apercuImgEl.onload = function () {
+      if (livreSelectionne && livreSelectionne.couverture === urlAttendue) {
+        apercuImgEl.classList.remove("en-chargement");
+      }
+    };
+    apercuImgEl.src = urlAttendue;
+
+    // Si déjà en cache dans le navigateur, affichage immédiat
+    if (apercuImgEl.complete && apercuImgEl.naturalWidth > 0) {
+      apercuImgEl.classList.remove("en-chargement");
+    }
+
     apercuFondEl.classList.remove("est-cache");
     apercuBoutonOuvrirEl.focus();
 
@@ -217,8 +247,7 @@ window.LibrairieManager = (function () {
   }
 
   /**
-   * Ferme l'aperçu silencieusement et réinitialise ses classes
-   * (appelé aussi en fin d'ouverture du livre pour ne pas rejouer book.mp3).
+   * Ferme l'aperçu silencieusement et vide l'image pour éviter tout flash au prochain clic.
    */
   function fermerApercu() {
     if (!apercuFondEl) return;
@@ -226,6 +255,11 @@ window.LibrairieManager = (function () {
     apercuFondEl.classList.remove("est-en-sortie");
     if (apercuBoutonOuvrirEl) {
       apercuBoutonOuvrirEl.classList.remove("en-ouverture");
+    }
+    if (apercuImgEl) {
+      apercuImgEl.onload = null;
+      apercuImgEl.removeAttribute("src");
+      apercuImgEl.classList.add("en-chargement");
     }
   }
 

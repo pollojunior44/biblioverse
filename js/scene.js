@@ -4,14 +4,16 @@
              - Application du thème CSS propre au livre
              - Rappel flouté et assombri du décor autour de la scène (PC)
              - Plein écran vertical 100 % + panoramique glissable sur mobile
+             - Attente du décodage de l'image avant l'apparition pour des
+               transitions fluides même sur téléphone
              - Personnages illustrés ET zones cliquables directes sur le décor
-             - Préchargement complet d'un livre dès l'aperçu de sa couverture
    ========================================================================== */
 
 window.SceneManager = (function () {
   var RATIO_SCENE = 16 / 9;
   var livresDejaPrecharges = {};
   var indicePortraitDejaAffiche = false;
+  var numeroAffichage = 0;
 
   var vueSceneEl, haloEl, wrapperEl, sceneEl, fondEl, couchePersosEl, badgeEl, loaderEl, indicePortraitEl;
 
@@ -142,10 +144,40 @@ window.SceneManager = (function () {
   }
 
   /**
+   * Attend que le navigateur ait décodé l'image du décor en mémoire avant de lancer
+   * le fondu d'entrée (évite les saccades et transitions sautées sur smartphone).
+   */
+  function attendreImagePrete(imgEl, callback) {
+    var dejaAppele = false;
+    function terminer() {
+      if (dejaAppele) return;
+      dejaAppele = true;
+      callback();
+    }
+
+    if (!imgEl || !imgEl.getAttribute("src")) {
+      terminer();
+      return;
+    }
+
+    if (typeof imgEl.decode === "function") {
+      imgEl.decode().then(terminer, terminer);
+    } else if (imgEl.complete) {
+      terminer();
+    } else {
+      imgEl.addEventListener("load", terminer, { once: true });
+      imgEl.addEventListener("error", terminer, { once: true });
+    }
+
+    // Filet de sécurité : ne bloque jamais plus de 400 ms
+    setTimeout(terminer, 400);
+  }
+
+  /**
    * Affiche une scène donnée d'un livre :
    * - si affichageImmediat vaut true (arrivée depuis la double page de titre),
    *   dessine le décor tout de suite sans écran d'attente pour un fondu enchaîné pur ;
-   * - sinon (passage d'un lieu à un autre), joue la transition du livre ("fondu", "page", "zoom").
+   * - sinon (passage d'un lieu à un autre), joue la transition fluide.
    */
   function afficherScene(livre, idScene, affichageImmediat) {
     var sceneData = livre && livre.scenes && livre.scenes[idScene];
@@ -153,6 +185,9 @@ window.SceneManager = (function () {
       console.warn("[Scene] Scène introuvable :", idScene);
       return;
     }
+
+    numeroAffichage += 1;
+    var idCourant = numeroAffichage;
 
     appliquerThemeLivre(livre);
     window.AudioManager.arreterTousLesSfx(false);
@@ -173,32 +208,46 @@ window.SceneManager = (function () {
       var pisteImmediate = sceneData.musique || livre.musique || null;
       window.AudioManager.changerMusique(pisteImmediate);
 
-      // Précharge en tâche de fond les autres scènes du livre si besoin
       prechargerLivre(livre);
       return;
     }
 
-    // Passage entre deux scènes à l'intérieur du livre
+    // Passage entre deux scènes : fondu sortant propre puis décodage avant réapparition
     sceneEl.classList.add(classeSortie);
     if (haloEl) haloEl.classList.add("est-en-sortie");
 
     setTimeout(function () {
+      if (idCourant !== numeroAffichage) return;
+
       var doitLoader = !livresDejaPrecharges[livre.id];
       if (doitLoader && loaderEl) loaderEl.classList.remove("est-cache");
 
       prechargerLivre(livre, function () {
+        if (idCourant !== numeroAffichage) return;
+
         dessinerScene(livre, sceneData);
         ajusterTailleScene();
 
-        if (loaderEl) loaderEl.classList.add("est-cache");
-        sceneEl.classList.remove(classeSortie);
-        if (haloEl) haloEl.classList.remove("est-en-sortie");
+        // Attend que le décor soit décodé pour que le fondu d'entrée soit bien visible sur mobile
+        attendreImagePrete(fondEl, function () {
+          if (idCourant !== numeroAffichage) return;
+
+          if (loaderEl) loaderEl.classList.add("est-cache");
+
+          window.requestAnimationFrame(function () {
+            window.requestAnimationFrame(function () {
+              if (idCourant !== numeroAffichage) return;
+              sceneEl.classList.remove(classeSortie);
+              if (haloEl) haloEl.classList.remove("est-en-sortie");
+            });
+          });
+        });
 
         // Musique de la scène, ou sinon musique générale du livre
         var piste = sceneData.musique || livre.musique || null;
         window.AudioManager.changerMusique(piste);
       });
-    }, 220);
+    }, 260);
   }
 
   /**
@@ -248,7 +297,6 @@ window.SceneManager = (function () {
         };
         bouton.appendChild(img);
       } else {
-        // Zone cliquable directement posée sur un élément peint du décor
         bouton.style.height = (perso.hauteur || 20) + "%";
       }
 
