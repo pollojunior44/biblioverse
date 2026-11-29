@@ -3,7 +3,7 @@
    RÔLE    : Styles complets du site Biblioverse :
              - Écran d'accueil & logos dorés (emblème lyre + titre)
              - Fond de librairie flouté, lanterne magique & page "À propos"
-             - Livre ouvert en double page + plongée fluide vers la 1re scène
+             - Livre ouvert en double page + transitions optimisées PC & mobile
              - Variables CSS dynamiques (--livre-*) pour chaque livre
    ========================================================================== */
 
@@ -324,7 +324,6 @@ body.mode-plein-ecran {
   overflow-x: hidden;
 }
 
-/* Couche arrière floutée partagée entre la librairie et la page "À propos" */
 .vue-librairie::before,
 .vue-a-propos::before {
   content: "";
@@ -332,7 +331,6 @@ body.mode-plein-ecran {
   inset: -16px;
   z-index: 0;
   background-color: #140d09;
-  /* === ICI TU PEUX MODIFIER : Fond PC + intensité du flou === */
   background-image:
     linear-gradient(rgba(20, 13, 9, 0.35), rgba(20, 13, 9, 0.45)),
     url("../img/librairie/fond-pc.jpg");
@@ -341,7 +339,6 @@ body.mode-plein-ecran {
   filter: blur(6px);
 }
 
-/* === ICI TU PEUX MODIFIER : Fond TÉLÉPHONE === */
 @media (max-width: 768px) {
   .vue-librairie::before,
   .vue-a-propos::before {
@@ -460,7 +457,6 @@ body.mode-plein-ecran {
   z-index: 4;
 }
 
-/* Halo doré centré pile sur la flamme peinte de la lanterne */
 .lanterne-magique::before {
   content: "";
   position: absolute;
@@ -479,7 +475,6 @@ body.mode-plein-ecran {
   transition: transform 0.25s ease, filter 0.25s ease;
 }
 
-/* Petite étincelle magique flottante qui attire discrètement le regard */
 .lanterne-magique::after {
   content: "✦";
   position: absolute;
@@ -667,7 +662,7 @@ body.mode-plein-ecran {
   width: min(260px, 72vw);
   aspect-ratio: 2 / 3;
   padding: 0;
-  background: transparent;
+  background-color: #1a120d;
   border: none;
   border-radius: 8px;
   cursor: pointer;
@@ -694,6 +689,14 @@ body.mode-plein-ecran {
   height: 100%;
   object-fit: cover;
   border-radius: 8px;
+  opacity: 1;
+  transition: opacity 0.16s ease;
+}
+
+/* Masque la couverture tant que la nouvelle image n'est pas prête (zéro flash) */
+.apercu-couverture-img.en-chargement {
+  opacity: 0;
+  transition: none;
 }
 
 .apercu-titre {
@@ -1017,7 +1020,7 @@ body.mode-plein-ecran {
   filter: blur(18px) brightness(0.42) saturate(1.1);
   pointer-events: none;
   user-select: none;
-  transition: opacity 0.35s ease;
+  transition: opacity 0.26s ease;
 }
 
 .scene-halo.est-en-sortie {
@@ -1041,7 +1044,7 @@ body.mode-plein-ecran {
   overflow: hidden;
   background-color: #1a1410;
   box-shadow: 0 0 45px rgba(0, 0, 0, 0.82);
-  transition: opacity 0.35s ease, transform 0.35s ease;
+  transition: opacity 0.26s ease, transform 0.26s ease;
 }
 
 .scene.transition-fondu-sortie {
@@ -1140,7 +1143,21 @@ body.mode-plein-ecran {
   pointer-events: none;
 }
 
+/* Optimisations mobile : supprime la 3D lourde lors des changements de décor */
+@media (max-width: 768px) {
+  .scene.transition-page-sortie,
+  .scene.transition-zoom-sortie {
+    opacity: 0;
+    transform: none;
+  }
+}
+
 @media (max-width: 768px) and (orientation: portrait) {
+  /* En portrait, la scène remplit 100 % de l'écran : inutile de flouter un fond caché */
+  .vue-scene .scene-halo {
+    display: none;
+  }
+
   .scene-wrapper {
     justify-content: flex-start;
     overflow-x: auto;
