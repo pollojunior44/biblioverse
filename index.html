@@ -1,0 +1,381 @@
+<!-- ==========================================================================
+     FICHIER : index.html
+     RÔLE    : Squelette unique du site Biblioverse (Librairie > Livre > Scènes).
+               Contient : l'écran d'accueil, la librairie (étagères + lanterne),
+               la page "À propos" (but & logiciels), l'aperçu de couverture,
+               le livre ouvert (double page), la scène 16:9 et le son.
+     ========================================================================== -->
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- ICI TU PEUX MODIFIER : le titre affiché dans l'onglet du navigateur -->
+  <title>Biblioverse — Bibliothèque interactive</title>
+  <link rel="icon" type="image/png" href="img/librairie/logo.png">
+
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ======================================================================
+       1. ÉCRAN D'ACCUEIL (débloque l'audio au clic)
+       ====================================================================== -->
+  <section id="ecran-accueil" class="ecran-accueil" aria-label="Écran d'accueil">
+    <div class="carte-manuscrit">
+      <img
+        src="img/librairie/logo.png"
+        alt="Emblème magique de Biblioverse"
+        class="accueil-logo"
+        draggable="false"
+      >
+      <h1 class="accueil-titre">
+        <img
+          src="img/librairie/logo-titre.png"
+          alt="Biblioverse"
+          class="logo-titre-img"
+          draggable="false"
+        >
+      </h1>
+      <p class="accueil-texte">
+        Choisissez un livre sur les étagères, ouvrez ses pages et explorez des univers illustrés.
+      </p>
+
+      <button id="bouton-entrer" class="bouton-principal" type="button">
+        Entrer dans la librairie
+      </button>
+
+      <p class="accueil-conseil">
+        Astuce : activez le son pour profiter des musiques de chaque livre.
+      </p>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       2. BARRE D'INTERFACE GLOBALE (contrôleur de volume + marque-page)
+       ====================================================================== -->
+  <header class="barre-interface">
+    <div id="badge-lieu" class="badge-lieu est-cache" aria-live="polite"></div>
+
+    <div class="barre-actions">
+      <!-- Contrôleur de volume -->
+      <div id="conteneur-son" class="conteneur-son">
+        <button
+          id="bouton-son"
+          class="bouton-icone"
+          type="button"
+          aria-expanded="false"
+          aria-controls="panneau-volume"
+          aria-label="Ouvrir le contrôleur de volume"
+          title="Régler le volume"
+        >
+          <span id="icone-son" aria-hidden="true">🔊</span>
+          <span id="texte-son" class="texte-bouton-son">Son</span>
+        </button>
+
+        <div id="panneau-volume" class="panneau-volume est-cache" role="group" aria-label="Réglage du volume">
+          <div class="volume-entete">
+            <label for="curseur-volume">Volume</label>
+            <span id="valeur-volume">100 %</span>
+          </div>
+          <input
+            id="curseur-volume"
+            class="curseur-volume"
+            type="range"
+            min="0"
+            max="100"
+            value="100"
+            aria-label="Curseur de volume général"
+          >
+          <button id="bouton-muet-rapide" class="bouton-muet-rapide" type="button">
+            Couper le son
+          </button>
+        </div>
+      </div>
+
+      <!-- Marque-page "Fermer le livre" (visible dans un livre uniquement) -->
+      <button
+        id="bouton-fermer-livre"
+        class="marque-page est-cache"
+        type="button"
+        aria-label="Fermer le livre et retourner à la librairie"
+        title="Fermer le livre"
+      >
+        Fermer le livre
+      </button>
+    </div>
+  </header>
+
+  <!-- ======================================================================
+       3. VUE LIBRAIRIE (défilement vertical d'étagères + lanterne magique)
+       ====================================================================== -->
+  <main id="vue-librairie" class="vue-librairie est-cache" aria-label="La Librairie">
+    <div class="librairie-entete">
+      <h2 class="librairie-titre">
+        <img
+          src="img/librairie/logo-titre.png"
+          alt="Biblioverse"
+          class="logo-titre-img"
+          draggable="false"
+        >
+      </h2>
+      <p class="librairie-sous-titre">Touchez la tranche d'un livre pour l'ouvrir, ou la lanterne pour découvrir le projet.</p>
+    </div>
+
+    <!-- Les étagères (et la lanterne sur la 1re étagère) sont générées par js/librairie.js -->
+    <div id="conteneur-etageres" class="conteneur-etageres"></div>
+  </main>
+
+  <!-- ======================================================================
+       3 BIS. VUE "À PROPOS" (ouverte en cliquant sur la lanterne magique)
+              ICI TU PEUX MODIFIER : les textes du projet et les logiciels !
+       ====================================================================== -->
+  <section id="vue-a-propos" class="vue-a-propos est-cache" aria-label="À propos de Biblioverse">
+    <div class="apropos-parchemin">
+      <img
+        src="img/librairie/logo.png"
+        alt="Emblème de Biblioverse"
+        class="apropos-logo"
+        draggable="false"
+      >
+
+      <p class="apropos-surtitre">✦ À la lueur de la lanterne ✦</p>
+      <h1 class="apropos-titre">L'esprit de Biblioverse</h1>
+
+      <div class="apropos-bloc">
+        <h2>Une bibliothèque vivante et collective</h2>
+        <p>
+          <strong>Biblioverse</strong> est une librairie magique et interactive où chaque livre renferme
+          l'univers d'un film, d'une série, d'un jeu vidéo, d'un animé ou d'un dessin animé.
+          Elle grandit livre après livre au fil des envies proposées par les abonnés sur Instagram.
+        </p>
+        <p>
+          <strong>De l'IA vers la main humaine :</strong> pour donner vie rapidement aux premières demandes,
+          l'intelligence artificielle sert d'étincelle de départ. Mais l'ambition véritable du projet est
+          de remplacer progressivement ces éléments par les créations de la communauté (illustrations,
+          personnages, musiques, textes), chaque contributeur étant crédité à l'ouverture du livre.
+        </p>
+      </div>
+
+      <div class="apropos-ornement" aria-hidden="true"><span>✦</span></div>
+
+      <div class="apropos-bloc">
+        <h2>Outils &amp; logiciels utilisés</h2>
+        <ul class="apropos-liste-outils">
+          <li>
+            <strong>Illustrations &amp; décors :</strong> générés par IA (Gemini/outils d'illustration)
+            dans un style propre à chaque livre, en attendant les futures œuvres des abonnés.
+          </li>
+          <li>
+            <strong>Musiques &amp; bruitages :</strong> thèmes originaux composés avec <em>Gemini Music</em>
+            et effets sonores issus de banques libres de droits (Pixabay et Zapsplat).
+          </li>
+          <li>
+            <strong>Développement du site :</strong> codé sur mesure en HTML5, CSS3 et JavaScript pur
+            (sans outil lourd ni compte requis), en collaboration avec <em>Gemini et Claude</em>.
+          </li>
+          <li>
+            <strong>Hébergement :</strong> site statique gratuit et léger prévu pour <em>GitHub Pages</em>.
+          </li>
+        </ul>
+      </div>
+
+      <div class="apropos-pied">
+        <button id="bouton-retour-librairie" class="bouton-principal" type="button">
+          ← Retourner aux étagères
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       4. APERÇU DE COUVERTURE (clic sur une tranche)
+       ====================================================================== -->
+  <div
+    id="apercu-fond"
+    class="apercu-fond est-cache"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="apercu-titre"
+  >
+    <div class="apercu-carte">
+      <button
+        id="apercu-fermer"
+        class="apercu-fermer"
+        type="button"
+        aria-label="Ranger le livre dans l'étagère"
+      >
+        ✕
+      </button>
+
+      <button
+        id="apercu-couverture-bouton"
+        class="apercu-couverture-bouton"
+        type="button"
+        aria-label="Ouvrir ce livre"
+      >
+        <img id="apercu-couverture-img" class="apercu-couverture-img" src="" alt="">
+      </button>
+
+      <h3 id="apercu-titre" class="apercu-titre"></h3>
+      <p class="apercu-indice">Touchez la couverture pour ouvrir le livre</p>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       5. VUE PAGE DE TITRE D'UN LIVRE (LIVRE OUVERT EN DOUBLE PAGE)
+       ====================================================================== -->
+  <section id="vue-page-titre" class="vue-page-titre est-cache" aria-label="Page de titre du livre">
+    <!-- Rappel flouté et assombri du premier décor en arrière-plan -->
+    <img id="page-titre-halo" class="scene-halo" src="" alt="" aria-hidden="true" draggable="false">
+
+    <div class="livre-ouvert">
+      <div class="livre-pages">
+
+        <!-- Page de gauche : illustration encadrée (frontispice) -->
+        <div class="page-livre page-gauche" aria-hidden="true">
+          <div class="frontispice-cadre">
+            <img id="livre-frontispice-img" class="frontispice-img" src="" alt="" draggable="false">
+          </div>
+          <p class="frontispice-legende">✦ Collection Biblioverse ✦</p>
+        </div>
+
+        <!-- Page de droite : informations du livre + coin à tourner -->
+        <div class="page-livre page-droite">
+          <div class="page-droite-contenu">
+            <div class="page-titre-badges">
+              <span id="livre-badge-genre" class="badge-genre"></span>
+              <span id="livre-badge-public" class="badge-public"></span>
+            </div>
+
+            <h1 id="livre-titre" class="livre-titre"></h1>
+
+            <div class="livre-ornement" aria-hidden="true">
+              <span>✦</span>
+            </div>
+
+            <p id="livre-accroche" class="livre-accroche"></p>
+
+            <!-- Crédit créateur(s) : affiche "IA" par défaut, puis les pseudos de la communauté -->
+            <p class="livre-realisation">
+              Réalisé par : <strong id="livre-realise-par">IA</strong>
+            </p>
+          </div>
+
+          <!-- Bouton "Tourner la page" en bas à droite de la page -->
+          <button
+            id="bouton-tourner-page"
+            class="bouton-tourner-page"
+            type="button"
+            aria-label="Tourner la page vers la première scène"
+          >
+            <span>Tourner la page</span>
+            <span class="coin-page" aria-hidden="true"></span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       6. VUE SCÈNE 16:9 (avec rappel flouté du décor + panoramique mobile)
+       ====================================================================== -->
+  <section id="vue-scene" class="vue-scene est-cache" aria-label="Scène du livre">
+    <!-- Rappel flouté et assombri du décor pour habiller les bords de l'écran -->
+    <img id="scene-halo" class="scene-halo" src="" alt="" aria-hidden="true" draggable="false">
+
+    <div id="scene-wrapper" class="scene-wrapper">
+      <div id="scene" class="scene" role="region" aria-label="Décor de la scène">
+        <img id="scene-fond" class="scene-fond" src="" alt="" draggable="false">
+        <div id="couche-personnages" class="couche-personnages"></div>
+
+        <!-- Bulle de dialogue -->
+        <div
+          id="bulle-dialogue"
+          class="bulle-dialogue est-cache"
+          role="dialog"
+          aria-live="polite"
+          aria-label="Dialogue"
+        >
+          <div id="bulle-nom" class="bulle-nom"></div>
+          <p id="bulle-texte" class="bulle-texte"></p>
+          <div class="bulle-pied">
+            <span id="bulle-compteur" class="bulle-compteur"></span>
+            <button id="bulle-suivant" class="bulle-bouton" type="button">
+              Suivant ▸
+            </button>
+          </div>
+        </div>
+
+        <!-- Loader de scène -->
+        <div id="loader-scene" class="loader-scene est-cache" aria-live="polite">
+          <span class="sablier" aria-hidden="true"></span>
+          <span>Ouverture de la page...</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Indicateur discret affiché uniquement sur mobile en portrait -->
+    <div id="indice-portrait" class="indice-portrait est-cache" aria-hidden="true">
+      ← Glissez horizontalement ou tournez l'écran →
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       7. FENÊTRE D'INFORMATION (MODALE)
+       ====================================================================== -->
+  <div
+    id="modale-fond"
+    class="modale-fond est-cache"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modale-titre"
+  >
+    <div class="modale-fenetre">
+      <button
+        id="modale-fermer"
+        class="modale-fermer"
+        type="button"
+        aria-label="Fermer la fenêtre"
+      >
+        ✕
+      </button>
+
+      <h2 id="modale-titre" class="modale-titre"></h2>
+
+      <figure id="modale-figure" class="modale-figure est-cache">
+        <img id="modale-image" class="modale-image" src="" alt="">
+      </figure>
+
+      <div id="modale-texte" class="modale-texte"></div>
+
+      <div class="modale-pied">
+        <button id="modale-bouton-ok" class="bouton-principal bouton-petit" type="button">
+          Fermer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       8. VOILE DE TRANSITION & SCRIPTS
+       ====================================================================== -->
+  <div id="voile-transition" class="voile-transition" aria-hidden="true"></div>
+
+  <script src="js/config.js"></script>
+
+  <!-- ICI TU PEUX MODIFIER : déclare ici chaque nouveau livre ajouté dans js/livres/ -->
+  <script src="js/livres/zelda.js"></script>
+  <script src="js/livres/harry-potter.js"></script>
+
+  <!-- Moteur du site -->
+  <script src="js/audio.js"></script>
+  <script src="js/interactions.js"></script>
+  <script src="js/scene.js"></script>
+  <script src="js/librairie.js"></script>
+  <script src="js/router.js"></script>
+  <script src="js/main.js"></script>
+
+</body>
+</html>

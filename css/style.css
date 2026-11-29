@@ -1,0 +1,1366 @@
+/* ==========================================================================
+   FICHIER : css/style.css
+   RÔLE    : Styles complets du site Biblioverse :
+             - Écran d'accueil & logos dorés (emblème lyre + titre)
+             - Fond de librairie flouté, lanterne magique & page "À propos"
+             - Livre ouvert en double page + plongée fluide vers la 1re scène
+             - Variables CSS dynamiques (--livre-*) pour chaque livre
+   ========================================================================== */
+
+/* === ICI TU PEUX MODIFIER : Palette par défaut (Librairie) === */
+:root {
+  --bois-sombre: #16100c;
+  --bois-moyen: #2b1e16;
+  --bleu-nuit: #152638;
+  --papier: #f6efe2;
+  --papier-bord: #d7c5a5;
+  --encre: #2b1f18;
+  --encre-douce: #5e4b3c;
+  --or: #c99a45;
+  --or-clair: #ebd08d;
+  --vert-biblio: #2e4a3d;
+  --vert-biblio-survol: #3d6251;
+
+  --police-titre: "Georgia", "Palatino Linotype", serif;
+  --police-texte: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* Variables surchargées automatiquement par le thème du livre actif */
+  --livre-fond: #1c1612;
+  --livre-surface: #f6efe2;
+  --livre-texte: #2b1f18;
+  --livre-accent: #c99a45;
+  --livre-police-titre: var(--police-titre);
+  --livre-police-texte: var(--police-texte);
+  --marque-page-couleur: #8b3a2b;
+
+  --ombre-douce: 0 12px 35px rgba(0, 0, 0, 0.5);
+  --rayon-bord: 12px;
+}
+
+/* ==========================================================================
+   1. BASE
+   ========================================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100%;
+  background-color: var(--bois-sombre);
+  color: var(--encre);
+  font-family: var(--police-texte);
+  -webkit-tap-highlight-color: transparent;
+}
+
+body.mode-plein-ecran {
+  height: 100%;
+  overflow: hidden;
+}
+
+.est-cache {
+  display: none !important;
+}
+
+/* ==========================================================================
+   2. ÉCRAN D'ACCUEIL & LOGOS BIBLIOVERSE
+   ========================================================================== */
+.ecran-accueil {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background:
+    radial-gradient(circle at 50% 35%, rgba(201, 154, 69, 0.2), transparent 62%),
+    linear-gradient(160deg, #1d1510 0%, #0f0a07 100%);
+  transition: opacity 0.5s ease;
+}
+
+.ecran-accueil.est-en-sortie {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.carte-manuscrit {
+  width: 100%;
+  max-width: 520px;
+  padding: 32px 28px 30px;
+  background:
+    radial-gradient(circle at 50% 18%, rgba(21, 38, 56, 0.92) 0%, rgba(24, 17, 13, 0.98) 72%);
+  border: 2px solid var(--or);
+  border-radius: var(--rayon-bord);
+  box-shadow:
+    var(--ombre-douce),
+    inset 0 0 0 6px rgba(24, 17, 13, 0.85),
+    inset 0 0 0 7px rgba(201, 154, 69, 0.45);
+  text-align: center;
+}
+
+.accueil-logo {
+  display: block;
+  width: clamp(96px, 24vw, 128px);
+  height: auto;
+  margin: 0 auto 10px;
+  filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.55));
+  user-select: none;
+}
+
+.accueil-titre {
+  margin: 0 0 14px;
+  line-height: 1;
+}
+
+.logo-titre-img {
+  display: block;
+  width: min(320px, 78vw);
+  height: auto;
+  margin: 0 auto;
+  filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.65));
+  user-select: none;
+}
+
+.accueil-texte {
+  margin: 0 auto 24px;
+  max-width: 40ch;
+  font-size: 1.02rem;
+  line-height: 1.55;
+  color: var(--papier);
+}
+
+.accueil-conseil {
+  margin: 18px 0 0;
+  font-size: 0.84rem;
+  color: var(--papier-bord);
+}
+
+.bouton-principal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 12px 28px;
+  font-family: var(--police-titre);
+  font-size: 1.06rem;
+  font-weight: 600;
+  color: #fffaf0;
+  background-color: var(--vert-biblio);
+  border: 2px solid var(--or);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.2s ease;
+}
+
+.bouton-principal:hover,
+.bouton-principal:focus-visible {
+  background-color: var(--vert-biblio-survol);
+  transform: translateY(-1px);
+  outline: 3px solid var(--or-clair);
+  outline-offset: 2px;
+}
+
+.bouton-petit {
+  min-height: 44px;
+  padding: 10px 20px;
+  font-size: 0.95rem;
+}
+
+/* ==========================================================================
+   3. BARRE D'INTERFACE GLOBALE (MARQUE-PAGE + SON, TOUJOURS À DROITE)
+   ========================================================================== */
+.barre-interface {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px 0;
+  pointer-events: none;
+}
+
+.badge-lieu {
+  pointer-events: auto;
+  min-width: 0;
+  padding: 8px 14px;
+  font-family: var(--livre-police-titre);
+  font-size: 0.92rem;
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--papier);
+  background-color: rgba(24, 17, 13, 0.84);
+  border: 1px solid rgba(201, 154, 69, 0.6);
+  border-radius: 999px;
+  backdrop-filter: blur(4px);
+}
+
+.barre-actions {
+  pointer-events: auto;
+  margin-left: auto;
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.conteneur-son {
+  position: relative;
+}
+
+.bouton-icone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 14px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--papier);
+  background-color: rgba(24, 17, 13, 0.86);
+  border: 1px solid rgba(201, 154, 69, 0.65);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.bouton-icone:hover,
+.bouton-icone:focus-visible {
+  background-color: var(--bois-moyen);
+  outline: 2px solid var(--or-clair);
+}
+
+.panneau-volume {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 220px;
+  padding: 14px;
+  background-color: var(--papier);
+  color: var(--encre);
+  border: 2px solid var(--or);
+  border-radius: var(--rayon-bord);
+  box-shadow: var(--ombre-douce);
+}
+
+.volume-entete {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.curseur-volume {
+  width: 100%;
+  height: 32px;
+  margin: 0 0 12px;
+  accent-color: var(--vert-biblio);
+  cursor: pointer;
+}
+
+.bouton-muet-rapide {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--encre);
+  background-color: rgba(201, 154, 69, 0.22);
+  border: 1px solid var(--or);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.marque-page {
+  order: -1;
+  position: relative;
+  top: -22px;
+  min-width: 44px;
+  min-height: 64px;
+  padding: 24px 16px 20px;
+  font-family: var(--police-texte);
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+  color: #fff;
+  background-color: var(--marque-page-couleur);
+  border: none;
+  border-radius: 0 0 4px 4px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 84%, 0 100%);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+  transition: transform 0.18s ease, filter 0.18s ease;
+}
+
+.marque-page:hover,
+.marque-page:focus-visible {
+  transform: translateY(8px);
+  filter: brightness(1.12);
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   4. VUE LIBRAIRIE, LANTERNE MAGIQUE & PAGE "À PROPOS"
+   ========================================================================== */
+.vue-librairie,
+.vue-a-propos {
+  position: relative;
+  min-height: 100vh;
+  padding: 64px 14px 48px;
+  color: var(--papier);
+  overflow-x: hidden;
+}
+
+/* Couche arrière floutée partagée entre la librairie et la page "À propos" */
+.vue-librairie::before,
+.vue-a-propos::before {
+  content: "";
+  position: fixed;
+  inset: -16px;
+  z-index: 0;
+  background-color: #140d09;
+  /* === ICI TU PEUX MODIFIER : Fond PC + intensité du flou === */
+  background-image:
+    linear-gradient(rgba(20, 13, 9, 0.35), rgba(20, 13, 9, 0.45)),
+    url("../img/librairie/fond-pc.jpg");
+  background-size: cover;
+  background-position: center top;
+  filter: blur(6px);
+}
+
+/* === ICI TU PEUX MODIFIER : Fond TÉLÉPHONE === */
+@media (max-width: 768px) {
+  .vue-librairie::before,
+  .vue-a-propos::before {
+    background-image:
+      linear-gradient(rgba(20, 13, 9, 0.35), rgba(20, 13, 9, 0.45)),
+      url("../img/librairie/fond-mobile.jpg");
+  }
+}
+
+.librairie-entete {
+  position: relative;
+  z-index: 1;
+  max-width: 720px;
+  margin: 0 auto 22px;
+  text-align: center;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
+}
+
+.librairie-titre {
+  margin: 0 0 6px;
+}
+
+.librairie-titre .logo-titre-img {
+  width: min(350px, 80vw);
+}
+
+.librairie-sous-titre {
+  margin: 0;
+  font-size: 0.96rem;
+  color: #f0e4d3;
+}
+
+.conteneur-etageres {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.etagere {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+  background-color: #2c1c14;
+}
+
+.etagere-fond {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  user-select: none;
+}
+
+.tranche-bouton {
+  position: absolute;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transform-origin: bottom center;
+  transition: transform 0.22s ease, filter 0.22s ease;
+}
+
+.tranche-bouton img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform-origin: bottom center;
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tranche-bouton:hover {
+    transform: translateY(-10px) scale(1.04);
+    filter: drop-shadow(0 0 12px rgba(235, 208, 141, 0.95));
+    z-index: 5;
+  }
+}
+
+.tranche-bouton:focus-visible {
+  transform: translateY(-8px) scale(1.04);
+  filter: drop-shadow(0 0 12px rgba(235, 208, 141, 0.95));
+  outline: 2px solid var(--or-clair);
+  outline-offset: 3px;
+  border-radius: 4px;
+  z-index: 5;
+}
+
+/* === Lanterne magique cliquable à gauche du livre Zelda === */
+.lanterne-magique {
+  position: absolute;
+  left: 9.2%;
+  top: 19.5%;
+  width: 9.2%;
+  height: 12.2%;
+  min-width: 40px;
+  min-height: 48px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  z-index: 4;
+}
+
+/* Halo doré centré pile sur la flamme peinte de la lanterne */
+.lanterne-magique::before {
+  content: "";
+  position: absolute;
+  inset: -38%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 62%,
+    rgba(255, 236, 160, 0.85) 0%,
+    rgba(255, 184, 68, 0.45) 34%,
+    rgba(255, 145, 36, 0.16) 56%,
+    transparent 74%
+  );
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: respirationLanterne 3s ease-in-out infinite;
+  transition: transform 0.25s ease, filter 0.25s ease;
+}
+
+/* Petite étincelle magique flottante qui attire discrètement le regard */
+.lanterne-magique::after {
+  content: "✦";
+  position: absolute;
+  top: 4%;
+  right: 2%;
+  font-size: clamp(0.75rem, 1.8vw, 1rem);
+  color: #fff3c4;
+  text-shadow: 0 0 8px rgba(255, 210, 100, 0.95);
+  pointer-events: none;
+  animation: etincelleLanterne 3s ease-in-out infinite;
+}
+
+.lanterne-magique:hover::before,
+.lanterne-magique:focus-visible::before {
+  transform: scale(1.22);
+  filter: brightness(1.25);
+}
+
+.lanterne-magique:focus-visible {
+  outline: 2px dashed var(--or-clair);
+  outline-offset: 4px;
+}
+
+/* === Page "À propos" (parchemin du projet & logiciels) === */
+.vue-a-propos {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: 72px;
+}
+
+.apropos-parchemin {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 680px;
+  padding: 36px 32px 32px;
+  background-color: var(--papier);
+  color: var(--encre);
+  border: 2px solid var(--or);
+  border-radius: var(--rayon-bord);
+  box-shadow:
+    0 22px 55px rgba(0, 0, 0, 0.72),
+    inset 0 0 0 6px var(--papier),
+    inset 0 0 0 7px rgba(201, 154, 69, 0.5);
+  animation: ouvertureGrimoire 0.4s ease-out;
+}
+
+.apropos-logo {
+  display: block;
+  width: 88px;
+  height: auto;
+  margin: 0 auto 10px;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.28));
+}
+
+.apropos-surtitre {
+  margin: 0 0 6px;
+  text-align: center;
+  font-family: var(--police-titre);
+  font-size: 0.8rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--or);
+  font-weight: 700;
+}
+
+.apropos-titre {
+  margin: 0 0 22px;
+  text-align: center;
+  font-family: var(--police-titre);
+  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  color: var(--encre);
+}
+
+.apropos-bloc h2 {
+  margin: 0 0 10px;
+  font-family: var(--police-titre);
+  font-size: 1.2rem;
+  color: var(--vert-biblio);
+}
+
+.apropos-bloc p {
+  margin: 0 0 12px;
+  line-height: 1.6;
+  color: var(--encre);
+}
+
+.apropos-ornement {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 20px auto;
+  max-width: 220px;
+  color: var(--or);
+}
+
+.apropos-ornement::before,
+.apropos-ornement::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--or), transparent);
+}
+
+.apropos-liste-outils {
+  margin: 0;
+  padding-left: 20px;
+  line-height: 1.6;
+}
+
+.apropos-liste-outils li {
+  margin-bottom: 10px;
+}
+
+.apropos-pied {
+  margin-top: 26px;
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .apropos-parchemin {
+    padding: 28px 20px 26px;
+  }
+}
+
+/* ==========================================================================
+   5. APERÇU DE COUVERTURE (FONDU ENCHAÎNÉ DIRECT VERS LE LIVRE OUVERT)
+   ========================================================================== */
+.apercu-fond {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background-color: rgba(12, 8, 6, 0.82);
+  backdrop-filter: blur(4px);
+  animation: apparitionDouce 0.2s ease-out;
+  transition: opacity 0.38s ease;
+}
+
+.apercu-fond.est-en-sortie {
+  animation: none;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.apercu-carte {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 340px;
+  width: 100%;
+  text-align: center;
+}
+
+.apercu-fermer {
+  position: absolute;
+  top: -16px;
+  right: -24px;
+  z-index: 10;
+  width: 44px;
+  height: 44px;
+  font-size: 1.2rem;
+  color: var(--papier);
+  background-color: var(--bois-moyen);
+  border: 2px solid var(--or);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.apercu-fermer:hover,
+.apercu-fermer:focus-visible {
+  background-color: var(--vert-biblio);
+  outline: 2px solid var(--or-clair);
+}
+
+.apercu-couverture-bouton {
+  position: relative;
+  z-index: 1;
+  width: min(260px, 72vw);
+  aspect-ratio: 2 / 3;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+  transition: transform 0.34s ease, opacity 0.32s ease, filter 0.34s ease;
+}
+
+.apercu-couverture-bouton:hover,
+.apercu-couverture-bouton:focus-visible {
+  transform: scale(1.03);
+  outline: 3px solid var(--or-clair);
+  outline-offset: 4px;
+}
+
+.apercu-couverture-bouton.en-ouverture {
+  transform: scale(1.06);
+  filter: drop-shadow(0 0 18px rgba(255, 220, 130, 0.5));
+  opacity: 0;
+}
+
+.apercu-couverture-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.apercu-titre {
+  margin: 18px 0 6px;
+  font-family: var(--police-titre);
+  font-size: 1.35rem;
+  color: var(--papier);
+}
+
+.apercu-indice {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--or-clair);
+}
+
+/* ==========================================================================
+   6. PAGE DE TITRE D'UN LIVRE (LIVRE OUVERT EN DOUBLE PAGE)
+   ========================================================================== */
+.vue-page-titre {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 62px 20px 24px;
+  overflow: hidden;
+  background-color: #140d09;
+  color: var(--livre-texte);
+  font-family: var(--livre-police-texte);
+  transition: opacity 0.38s ease;
+}
+
+.vue-page-titre.est-en-sortie {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.vue-page-titre.est-en-sortie .livre-ouvert {
+  animation: none;
+  transform: scale(1.05);
+}
+
+.livre-ouvert {
+  position: relative;
+  z-index: 1;
+  width: min(880px, 95vw);
+  max-height: calc(100vh - 86px);
+  padding: 10px 12px 15px;
+  background: #22150e;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--livre-accent) 26%, #24160e) 0%,
+    #140c08 100%
+  );
+  border: 2px solid var(--or);
+  border-color: color-mix(in srgb, var(--livre-accent) 55%, var(--or));
+  border-radius: 14px;
+  box-shadow:
+    0 26px 60px rgba(0, 0, 0, 0.78),
+    inset 0 1px 0 rgba(255, 235, 190, 0.22);
+  display: flex;
+  animation: ouvertureGrimoire 0.46s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.38s ease;
+}
+
+.livre-pages {
+  position: relative;
+  width: 100%;
+  min-height: min(500px, calc(100vh - 116px));
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-radius: 7px;
+  overflow: hidden;
+  box-shadow:
+    -3px 4px 0 #dfd2bc,
+    3px 4px 0 #dfd2bc,
+    0 6px 14px rgba(0, 0, 0, 0.45);
+}
+
+.page-livre {
+  position: relative;
+  background-color: var(--livre-surface);
+  color: var(--livre-texte);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.page-livre::before {
+  content: "";
+  position: absolute;
+  inset: 14px;
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  border-color: color-mix(in srgb, var(--livre-accent) 42%, transparent);
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+.page-gauche {
+  padding: 28px 30px;
+  border-right: 1px solid rgba(35, 20, 10, 0.22);
+  background-image: linear-gradient(
+    to right,
+    rgba(0, 0, 0, 0.04) 0%,
+    transparent 14%,
+    transparent 80%,
+    rgba(35, 20, 10, 0.08) 94%,
+    rgba(25, 14, 6, 0.2) 100%
+  );
+}
+
+.frontispice-cadre {
+  position: relative;
+  padding: 7px;
+  background-color: rgba(255, 255, 255, 0.35);
+  border: 1.5px solid var(--livre-accent);
+  border-radius: 6px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+}
+
+.frontispice-img {
+  display: block;
+  height: min(320px, 46vh);
+  width: auto;
+  max-width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 3px;
+}
+
+.frontispice-legende {
+  margin: 14px 0 0;
+  font-family: var(--police-titre);
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--livre-accent);
+  opacity: 0.85;
+}
+
+.page-droite {
+  padding: 32px 30px 84px;
+  text-align: center;
+  background-image: linear-gradient(
+    to left,
+    rgba(0, 0, 0, 0.04) 0%,
+    transparent 14%,
+    transparent 80%,
+    rgba(35, 20, 10, 0.08) 94%,
+    rgba(25, 14, 6, 0.22) 100%
+  );
+}
+
+.page-droite-contenu {
+  width: 100%;
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 4px 6px;
+}
+
+.page-titre-badges {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.badge-genre,
+.badge-public {
+  padding: 5px 12px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  border-radius: 999px;
+}
+
+.badge-genre {
+  color: #fff;
+  background-color: var(--marque-page-couleur);
+}
+
+.badge-public {
+  color: var(--livre-texte);
+  border: 1px solid var(--livre-accent);
+}
+
+.livre-titre {
+  margin: 0;
+  font-family: var(--livre-police-titre);
+  font-size: clamp(1.65rem, 3.4vw, 2.35rem);
+  line-height: 1.16;
+}
+
+.livre-ornement {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 12px auto 14px;
+  max-width: 180px;
+  color: var(--livre-accent);
+  font-size: 0.9rem;
+}
+
+.livre-ornement::before,
+.livre-ornement::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--livre-accent), transparent);
+  opacity: 0.65;
+}
+
+.livre-accroche {
+  margin: 0 auto;
+  max-width: 34ch;
+  font-family: var(--livre-police-titre);
+  font-style: italic;
+  font-size: 1.04rem;
+  line-height: 1.58;
+  opacity: 0.9;
+}
+
+.livre-realisation {
+  margin: 18px auto 0;
+  padding-top: 12px;
+  max-width: 34ch;
+  font-size: 0.88rem;
+  border-top: 1px solid rgba(0, 0, 0, 0.14);
+  border-top-color: color-mix(in srgb, var(--livre-accent) 35%, transparent);
+  opacity: 0.86;
+}
+
+.livre-realisation strong {
+  color: var(--livre-accent);
+  font-weight: 700;
+}
+
+.bouton-tourner-page {
+  position: absolute;
+  right: 24px;
+  bottom: 22px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 9px 16px;
+  font-family: var(--livre-police-titre);
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--livre-texte);
+  background-color: rgba(255, 255, 255, 0.45);
+  border: 1.5px solid var(--livre-accent);
+  border-radius: 9px;
+  cursor: pointer;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.bouton-tourner-page:hover,
+.bouton-tourner-page:focus-visible {
+  transform: translateX(3px);
+  background-color: rgba(201, 154, 69, 0.2);
+  outline: 2px solid var(--livre-accent);
+}
+
+.coin-page {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  background: linear-gradient(135deg, transparent 48%, var(--livre-accent) 50%);
+  border-right: 2px solid var(--livre-accent);
+  border-bottom: 2px solid var(--livre-accent);
+  border-radius: 0 0 4px 0;
+}
+
+@media (max-width: 760px) {
+  .livre-ouvert {
+    width: min(430px, 94vw);
+    padding: 8px 9px 13px;
+  }
+
+  .livre-pages {
+    grid-template-columns: 1fr;
+    min-height: min(440px, calc(100vh - 120px));
+  }
+
+  .page-gauche {
+    display: none;
+  }
+
+  .page-droite {
+    padding: 30px 24px 82px;
+  }
+}
+
+/* ==========================================================================
+   7. VUE SCÈNE 16:9 + RAPPEL FLOUTÉ + MODE MOBILE PORTRAIT (PANORAMIQUE)
+   ========================================================================== */
+.vue-scene {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background-color: #140d09;
+}
+
+.scene-halo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.08);
+  filter: blur(18px) brightness(0.42) saturate(1.1);
+  pointer-events: none;
+  user-select: none;
+  transition: opacity 0.35s ease;
+}
+
+.scene-halo.est-en-sortie {
+  opacity: 0.28;
+}
+
+.scene-wrapper {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.scene {
+  position: relative;
+  flex-shrink: 0;
+  overflow: hidden;
+  background-color: #1a1410;
+  box-shadow: 0 0 45px rgba(0, 0, 0, 0.82);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.scene.transition-fondu-sortie {
+  opacity: 0;
+}
+
+.scene.transition-page-sortie {
+  opacity: 0;
+  transform: perspective(1000px) rotateY(-25deg);
+}
+
+.scene.transition-zoom-sortie {
+  opacity: 0;
+  transform: scale(1.08);
+}
+
+.scene-fond {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  user-select: none;
+}
+
+.couche-personnages {
+  position: absolute;
+  inset: 0;
+}
+
+.personnage {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.personnage img {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+
+.personnage:hover,
+.personnage:focus-visible {
+  transform: translate(-50%, -50%) scale(1.04);
+  filter: drop-shadow(0 0 8px rgba(255, 220, 130, 0.65));
+  outline: none;
+}
+
+.personnage:focus-visible {
+  outline: 2px dashed var(--or-clair);
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+
+.personnage.zone-decor {
+  border-radius: 999px 999px 14px 14px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 220, 130, 0.28) 0%,
+    rgba(255, 220, 130, 0.1) 52%,
+    transparent 74%
+  );
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.personnage.zone-decor:hover,
+.personnage.zone-decor:active,
+.personnage.zone-decor:focus-visible {
+  transform: translate(-50%, -50%);
+  filter: none;
+  opacity: 1;
+}
+
+.indice-portrait {
+  position: fixed;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 45;
+  padding: 8px 14px;
+  font-size: 0.82rem;
+  color: #fff;
+  background-color: rgba(18, 12, 9, 0.82);
+  border: 1px solid var(--livre-accent);
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+@media (max-width: 768px) and (orientation: portrait) {
+  .scene-wrapper {
+    justify-content: flex-start;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* ==========================================================================
+   8. BULLE DE DIALOGUE & MODALE (ADAPTÉES AU THÈME DU LIVRE)
+   ========================================================================== */
+.bulle-dialogue {
+  position: absolute;
+  z-index: 35;
+  width: min(320px, 84%);
+  padding: 14px 16px;
+  background-color: var(--livre-surface);
+  color: var(--livre-texte);
+  font-family: var(--livre-police-texte);
+  border: 2px solid var(--livre-accent);
+  border-radius: var(--rayon-bord);
+  box-shadow: var(--ombre-douce);
+}
+
+.bulle-nom {
+  margin-bottom: 6px;
+  font-family: var(--livre-police-titre);
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--livre-accent);
+}
+
+.bulle-texte {
+  margin: 0 0 12px;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.bulle-pied {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bulle-compteur {
+  font-size: 0.8rem;
+  opacity: 0.75;
+}
+
+.bulle-bouton {
+  min-height: 44px;
+  padding: 8px 14px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #fff;
+  background-color: var(--livre-accent);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.modale-fond {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background-color: rgba(12, 8, 6, 0.76);
+  backdrop-filter: blur(3px);
+}
+
+.modale-fenetre {
+  position: relative;
+  width: 100%;
+  max-width: 540px;
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: 26px 22px 20px;
+  background-color: var(--livre-surface);
+  color: var(--livre-texte);
+  font-family: var(--livre-police-texte);
+  border: 2px solid var(--livre-accent);
+  border-radius: var(--rayon-bord);
+  box-shadow: var(--ombre-douce);
+}
+
+.modale-fermer {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 44px;
+  height: 44px;
+  font-size: 1.2rem;
+  color: var(--livre-texte);
+  background: transparent;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.modale-titre {
+  margin: 0 36px 14px 0;
+  font-family: var(--livre-police-titre);
+  font-size: 1.4rem;
+}
+
+.modale-figure {
+  margin: 0 0 16px;
+  text-align: center;
+}
+
+.modale-image {
+  max-width: 100%;
+  max-height: 220px;
+  border-radius: 8px;
+}
+
+.modale-texte p {
+  margin: 0 0 12px;
+  line-height: 1.55;
+}
+
+.modale-pied {
+  margin-top: 16px;
+  text-align: right;
+}
+
+/* ==========================================================================
+   9. VOILE DE TRANSITION, ANIMATIONS & LOADER
+   ========================================================================== */
+.voile-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  pointer-events: none;
+  opacity: 0;
+  background-color: #140d09;
+  transition: opacity 0.4s ease;
+}
+
+.voile-transition.est-actif {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.loader-scene {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background-color: rgba(16, 11, 8, 0.85);
+  color: #fff;
+}
+
+.sablier {
+  width: 24px;
+  height: 24px;
+  border: 3px solid rgba(255, 255, 255, 0.3);
+  border-top-color: var(--or);
+  border-radius: 50%;
+  animation: rotation 0.8s linear infinite;
+}
+
+@keyframes rotation {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes apparitionDouce {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes ouvertureGrimoire {
+  from { opacity: 0; transform: scale(0.93) translateY(6px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes respirationLanterne {
+  0%, 100% { opacity: 0.65; transform: scale(0.95); }
+  50% { opacity: 1; transform: scale(1.12); }
+}
+
+@keyframes etincelleLanterne {
+  0%, 100% { opacity: 0.45; transform: translateY(0) scale(0.88); }
+  50% { opacity: 1; transform: translateY(-4px) scale(1.12); }
+}
+
+/* === Adaptations barre supérieure & petits écrans (téléphone) === */
+@media (max-width: 640px) {
+  .barre-interface {
+    padding: 10px 10px 0;
+    gap: 8px;
+  }
+
+  .barre-actions {
+    gap: 8px;
+  }
+
+  .texte-bouton-son {
+    display: none;
+  }
+
+  .badge-lieu {
+    font-size: 0.8rem;
+    padding: 7px 12px;
+    border-radius: 14px;
+  }
+
+  .marque-page {
+    font-size: 0.78rem;
+    padding: 24px 12px 18px;
+  }
+
+  .apercu-fermer {
+    right: -8px;
+  }
+}
