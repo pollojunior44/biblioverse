@@ -203,14 +203,23 @@ window.AudioManager = (function () {
   }
 
   function mettreAJourInterfaceSon() {
-    var icone = document.getElementById("icone-son");
-    var texte = document.getElementById("texte-son");
     var pourcentage = estMuet ? 0 : Math.round(niveauVolume * 100);
+    var sonCoupe = pourcentage === 0;
 
-    if (icone) {
-      icone.textContent = pourcentage === 0 ? "🔇" : (pourcentage <= 50 ? "🔉" : "🔊");
+    // Affiche le médaillon en mode grisé/barré dès que le son est coupé à 0 %
+    if (boutonSonEl) {
+      boutonSonEl.classList.toggle("est-muet", sonCoupe);
+      boutonSonEl.title = sonCoupe
+        ? "Son coupé — Régler le volume"
+        : "Régler le volume (" + pourcentage + " %)";
+      boutonSonEl.setAttribute(
+        "aria-label",
+        sonCoupe
+          ? "Son coupé — Ouvrir le contrôleur de volume"
+          : "Ouvrir le contrôleur de volume (" + pourcentage + " %)"
+      );
     }
-    if (texte) texte.textContent = estMuet ? "Muet" : "Son";
+
     if (curseurEl) curseurEl.value = String(pourcentage);
     if (valeurVolumeEl) valeurVolumeEl.textContent = pourcentage + " %";
     if (boutonMuetRapideEl) {

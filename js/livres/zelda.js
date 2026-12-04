@@ -15,8 +15,9 @@ window.enregistrerLivre({
 
   tranche: "img/livres/zelda/tranche.png",
   couverture: "img/livres/zelda/couverture.png",
-  couleurFondu: "#0f2419",
-  transition: "page",
+  couleurBadgeGenre: "#2b7a4b",   // Optionnel (si absent -> fond blanc, texte noir)
+  couleurMarquePage: "#2b7a4b",   // Optionnel (si absent -> fond blanc, texte noir)
+  transition: "fondu",            // Fondu doux lors des déplacements avec Epona
 
   /* Musique jouée dès la double page d'ouverture (se poursuit dans Cocorico) */
   musique: "audio/livres/zelda/theme-cocorico.mp3",

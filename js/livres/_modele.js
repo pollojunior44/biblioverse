@@ -16,10 +16,16 @@ window.enregistrerLivre({
   genre: "livre",                      // "jeu-video", "film", "anime", "dessin-anime", "serie", "livre"
   publicConseille: "tout-public",      // "tout-public", "12+", "16+", "18+"
 
-  // Crédit affiché sur la page de garde :
-  // - "IA pour l'instant" (ou rien du tout -> affiche "IA")
-  // - "@pseudo_insta" ou ["@pseudo1", "@pseudo2", "IA"]
+  // Couleurs indépendantes (optionnel : si absent -> fond blanc et texte noir,
+  // sinon le texte s'adapte tout seul en noir ou blanc selon la couleur choisie) :
+  // couleurBadgeGenre: "#2b6e52",     // Couleur du badge "Film", "Jeu vidéo", etc.
+  // couleurMarquePage: "#8b3a2b",     // Couleur du marque-page "Fermer le livre"
+
+  // Crédits affichés sur la page de garde :
+  // - realisePar : "IA pour l'instant" (ou "@pseudo_insta" / ["@pseudo1", "@pseudo2"])
+  // - proposePar : optionnel, s'affiche en dessous uniquement si renseigné (ex: "@pseudo_abonne")
   realisePar: "IA pour l'instant",
+  // proposePar: "@pseudo_abonne",
 
   tranche: "img/livres/mon-livre/tranche.png",       // PNG transparent
   // hauteurTranche: 0.90,                           // Optionnel : < 1 pour un livre un peu moins haut (épaisseur gardée)

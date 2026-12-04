@@ -1,9 +1,11 @@
 <!-- ==========================================================================
      FICHIER : index.html
      RÔLE    : Squelette unique du site Biblioverse (Librairie > Livre > Scènes).
-               Contient : l'écran d'accueil, la librairie (étagères + lanterne),
-               la page "À propos" (but & logiciels), l'aperçu de couverture,
-               le livre ouvert (double page), la scène 16:9 et le son.
+               Contient : l'écran d'accueil (+ guirlande Noël optionnelle),
+               la barre globale (Instagram, lieu, marque-page, médaillon son),
+               la librairie (étagères + lanterne + poussières + bouton proposer),
+               la page "À propos", l'aperçu de couverture, le livre ouvert
+               (+ bouton partager), la scène 16:9 (+ bouton indice) et le son.
      ========================================================================== -->
 <!DOCTYPE html>
 <html lang="fr">
@@ -22,7 +24,73 @@
        1. ÉCRAN D'ACCUEIL (débloque l'audio au clic)
        ====================================================================== -->
   <section id="ecran-accueil" class="ecran-accueil" aria-label="Écran d'accueil">
+    <!-- Poussières dorées autour de la carte (visibles sur grand écran) -->
+    <div id="poussieres-accueil-fond" class="poussieres-conteneur poussieres-ecran" aria-hidden="true"></div>
+
     <div class="carte-manuscrit">
+      <!-- Poussières dorées à l'intérieur de la carte (derrière le logo et le texte) -->
+      <div id="poussieres-accueil" class="poussieres-conteneur poussieres-carte" aria-hidden="true"></div>
+
+      <!-- Guirlande temporaire de Noël (activée via modeNoel: true dans js/config.js) -->
+      <div id="ornement-noel" class="ornement-noel est-cache">
+        <svg
+          class="ornement-noel-svg"
+          viewBox="0 0 320 48"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+        >
+          <!-- Branche gauche (sapin, houx doré et petites étoiles) -->
+          <g>
+            <path d="M152 22 C116 22, 74 26, 28 36" stroke="#c99a45" stroke-width="1.5" stroke-linecap="round" />
+            <path d="M118 23 L96 14 M114 23 L92 22 M116 24 L98 33" stroke="#2f5c47" stroke-width="2.4" stroke-linecap="round" />
+            <path d="M88 26 L66 17 M84 27 L60 27 M86 28 L68 37" stroke="#254938" stroke-width="2.3" stroke-linecap="round" />
+            <path d="M58 31 L38 24 M54 32 L32 33 M56 33 L40 41" stroke="#2f5c47" stroke-width="2" stroke-linecap="round" />
+            <path d="M108 22 L94 17 M78 27 L64 23" stroke="#d8b263" stroke-width="1" stroke-linecap="round" opacity="0.75" />
+            <path
+              d="M151 23 C143 13, 133 14, 126 9 C127 17, 119 19, 112 18 C119 24, 117 30, 114 34 C123 32, 130 34, 136 37 C140 31, 146 29, 151 25 Z"
+              fill="#214434"
+              stroke="#c99a45"
+              stroke-width="1.2"
+              stroke-linejoin="round"
+            />
+            <path d="M149 24 Q133 22 118 21" stroke="#ebd08d" stroke-width="0.9" stroke-linecap="round" opacity="0.75" />
+            <path d="M50 14 L51.5 18 L55.5 19.5 L51.5 21 L50 25 L48.5 21 L44.5 19.5 L48.5 18 Z" fill="#ebd08d" opacity="0.9" />
+            <circle cx="80" cy="13" r="1.5" fill="#ebd08d" opacity="0.8" />
+            <circle cx="96" cy="36" r="2" fill="#a62c2b" />
+          </g>
+
+          <!-- Branche droite (miroir exact de la branche gauche) -->
+          <g transform="translate(320, 0) scale(-1, 1)">
+            <path d="M152 22 C116 22, 74 26, 28 36" stroke="#c99a45" stroke-width="1.5" stroke-linecap="round" />
+            <path d="M118 23 L96 14 M114 23 L92 22 M116 24 L98 33" stroke="#2f5c47" stroke-width="2.4" stroke-linecap="round" />
+            <path d="M88 26 L66 17 M84 27 L60 27 M86 28 L68 37" stroke="#254938" stroke-width="2.3" stroke-linecap="round" />
+            <path d="M58 31 L38 24 M54 32 L32 33 M56 33 L40 41" stroke="#2f5c47" stroke-width="2" stroke-linecap="round" />
+            <path d="M108 22 L94 17 M78 27 L64 23" stroke="#d8b263" stroke-width="1" stroke-linecap="round" opacity="0.75" />
+            <path
+              d="M151 23 C143 13, 133 14, 126 9 C127 17, 119 19, 112 18 C119 24, 117 30, 114 34 C123 32, 130 34, 136 37 C140 31, 146 29, 151 25 Z"
+              fill="#214434"
+              stroke="#c99a45"
+              stroke-width="1.2"
+              stroke-linejoin="round"
+            />
+            <path d="M149 24 Q133 22 118 21" stroke="#ebd08d" stroke-width="0.9" stroke-linecap="round" opacity="0.75" />
+            <path d="M50 14 L51.5 18 L55.5 19.5 L51.5 21 L50 25 L48.5 21 L44.5 19.5 L48.5 18 Z" fill="#ebd08d" opacity="0.9" />
+            <circle cx="80" cy="13" r="1.5" fill="#ebd08d" opacity="0.8" />
+            <circle cx="96" cy="36" r="2" fill="#a62c2b" />
+          </g>
+
+          <!-- Bouquet central de baies de houx rouges -->
+          <circle cx="154" cy="25" r="4.8" fill="#9e2b25" stroke="#4d110f" stroke-width="0.8" />
+          <circle cx="152.5" cy="23.4" r="1.3" fill="#f5b0a8" />
+          <circle cx="166" cy="25" r="4.8" fill="#9e2b25" stroke="#4d110f" stroke-width="0.8" />
+          <circle cx="164.5" cy="23.4" r="1.3" fill="#f5b0a8" />
+          <circle cx="160" cy="18.5" r="5.4" fill="#c23832" stroke="#4d110f" stroke-width="0.8" />
+          <circle cx="158.3" cy="16.7" r="1.5" fill="#ffd7d1" />
+        </svg>
+        <p class="ornement-noel-texte">✦ Joyeuses fêtes ✦</p>
+      </div>
+
       <img
         src="img/librairie/logo.png"
         alt="Emblème magique de Biblioverse"
@@ -52,25 +120,63 @@
   </section>
 
   <!-- ======================================================================
-       2. BARRE D'INTERFACE GLOBALE (contrôleur de volume + marque-page)
+       2. BARRE D'INTERFACE GLOBALE (Instagram, lieu, marque-page + volume)
        ====================================================================== -->
   <header class="barre-interface">
+    <!-- Logo Instagram fixe en haut à gauche (visible uniquement dans la librairie et "À propos") -->
+    <a
+      id="lien-instagram"
+      class="bouton-instagram est-cache"
+      href="https://www.instagram.com/biblioverse.io/"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Suivre Biblioverse sur Instagram"
+      title="Suivre Biblioverse sur Instagram"
+    >
+      <!-- Dépose ton logo IA dans img/librairie/logo-insta.png (sinon l'icône dorée de secours s'affiche) -->
+      <img
+        src="img/librairie/logo-insta.png"
+        alt=""
+        class="bouton-instagram-img"
+        draggable="false"
+        onerror="this.classList.add('est-cache'); this.nextElementSibling.classList.remove('est-cache');"
+      >
+      <svg
+        class="bouton-instagram-secours est-cache"
+        viewBox="0 0 24 24"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+      >
+        <rect x="3" y="3" width="18" height="18" rx="5" stroke="currentColor" stroke-width="2" />
+        <circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="2" />
+        <circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" />
+      </svg>
+    </a>
+
     <div id="badge-lieu" class="badge-lieu est-cache" aria-live="polite"></div>
 
     <div class="barre-actions">
-      <!-- Contrôleur de volume -->
+      <!-- Contrôleur de volume (médaillon rond assorti au bouton Instagram) -->
       <div id="conteneur-son" class="conteneur-son">
         <button
           id="bouton-son"
-          class="bouton-icone"
+          class="bouton-son"
           type="button"
           aria-expanded="false"
           aria-controls="panneau-volume"
           aria-label="Ouvrir le contrôleur de volume"
           title="Régler le volume"
         >
-          <span id="icone-son" aria-hidden="true">🔊</span>
-          <span id="texte-son" class="texte-bouton-son">Son</span>
+          <!-- Dépose ton logo dans img/librairie/son.png (sinon l'icône de secours s'affiche) -->
+          <img
+            src="img/librairie/son.png"
+            alt=""
+            class="bouton-son-img"
+            draggable="false"
+            onerror="this.classList.add('est-cache'); this.nextElementSibling.classList.remove('est-cache');"
+          >
+          <span class="bouton-son-secours est-cache" aria-hidden="true">🔊</span>
         </button>
 
         <div id="panneau-volume" class="panneau-volume est-cache" role="group" aria-label="Réglage du volume">
@@ -110,6 +216,9 @@
        3. VUE LIBRAIRIE (défilement vertical d'étagères + lanterne magique)
        ====================================================================== -->
   <main id="vue-librairie" class="vue-librairie est-cache" aria-label="La Librairie">
+    <!-- Poussières dorées dans l'air de la librairie (autour du titre et des étagères) -->
+    <div id="poussieres-librairie" class="poussieres-conteneur poussieres-fond-vue" aria-hidden="true"></div>
+
     <div class="librairie-entete">
       <h2 class="librairie-titre">
         <img
@@ -122,8 +231,23 @@
       <p class="librairie-sous-titre">Touchez la tranche d'un livre pour l'ouvrir, ou la lanterne pour découvrir le projet.</p>
     </div>
 
-    <!-- Les étagères (et la lanterne sur la 1re étagère) sont générées par js/librairie.js -->
+    <!-- Les étagères (avec leurs poussières derrière les livres + la lanterne) sont générées par js/librairie.js -->
     <div id="conteneur-etageres" class="conteneur-etageres"></div>
+
+    <!-- Bouton de proposition tout en bas sous les étagères (visible uniquement dans la librairie) -->
+    <div class="librairie-proposition">
+      <a
+        id="lien-proposer-livre"
+        class="bouton-proposer-livre"
+        href="https://docs.google.com/forms/d/e/1FAIpQLSegB1xkBtEIFQ_w4VZ3YWlY3RUCeAESXRw90Yt-acqFFMRC-A/viewform"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <span class="proposer-etoile" aria-hidden="true">✦</span>
+        <span class="proposer-texte">Une place attend votre univers… <strong>Proposer votre livre</strong></span>
+        <span class="proposer-etoile" aria-hidden="true">✦</span>
+      </a>
+    </div>
   </main>
 
   <!-- ======================================================================
@@ -131,6 +255,9 @@
               ICI TU PEUX MODIFIER : les textes du projet et les logiciels !
        ====================================================================== -->
   <section id="vue-a-propos" class="vue-a-propos est-cache" aria-label="À propos de Biblioverse">
+    <!-- Poussières dorées autour du parchemin -->
+    <div id="poussieres-apropos" class="poussieres-conteneur poussieres-fond-vue" aria-hidden="true"></div>
+
     <div class="apropos-parchemin">
       <img
         src="img/librairie/logo.png"
@@ -240,7 +367,7 @@
           <p class="frontispice-legende">✦ Collection Biblioverse ✦</p>
         </div>
 
-        <!-- Page de droite : informations du livre + coin à tourner -->
+        <!-- Page de droite : informations du livre + partage + coin à tourner -->
         <div class="page-livre page-droite">
           <div class="page-droite-contenu">
             <div class="page-titre-badges">
@@ -256,10 +383,49 @@
 
             <p id="livre-accroche" class="livre-accroche"></p>
 
-            <!-- Crédit créateur(s) : affiche "IA" par défaut, puis les pseudos de la communauté -->
-            <p class="livre-realisation">
-              Réalisé par : <strong id="livre-realise-par">IA</strong>
-            </p>
+            <!-- Crédits du livre : créateur(s) + abonné ayant proposé l'univers (si renseigné) -->
+            <div class="livre-credits">
+              <p class="livre-realisation">
+                Réalisé par : <strong id="livre-realise-par">IA</strong>
+              </p>
+              <p id="livre-proposition" class="livre-proposition est-cache">
+                Proposé par : <strong id="livre-propose-par"></strong>
+              </p>
+            </div>
+          </div>
+
+          <!-- Bouton "Partager ce livre" en bas à gauche (même couleur adaptative que le badge genre) -->
+          <div class="conteneur-partage">
+            <span id="confirmation-partage" class="confirmation-partage est-cache" role="status" aria-live="polite">
+              Lien copié !
+            </span>
+            <button
+              id="bouton-partager-livre"
+              class="bouton-partager-livre"
+              type="button"
+              aria-label="Partager ce livre"
+              title="Partager ce livre"
+            >
+              <svg
+                class="icone-partage"
+                viewBox="0 0 24 24"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true"
+              >
+                <path
+                  d="M9.5 4.2 H5.5 A2.5 2.5 0 0 0 3 6.7 V18.5 A2.5 2.5 0 0 0 5.5 21 H17 A2.5 2.5 0 0 0 19.5 18.5 V15.5"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M15.5 3.2 L22.2 8.7 L15.5 14.2 V11.4 C11.4 11.4 9.1 12.8 7.3 16.0 C7.6 10.0 10.6 6.2 15.5 6.0 V3.2 Z"
+                  fill="currentColor"
+                />
+              </svg>
+            </button>
           </div>
 
           <!-- Bouton "Tourner la page" en bas à droite de la page -->
@@ -290,7 +456,7 @@
         <img id="scene-fond" class="scene-fond" src="" alt="" draggable="false">
         <div id="couche-personnages" class="couche-personnages"></div>
 
-        <!-- Bulle de dialogue -->
+        <!-- Bulle de dialogue et de choix -->
         <div
           id="bulle-dialogue"
           class="bulle-dialogue est-cache"
@@ -298,9 +464,24 @@
           aria-live="polite"
           aria-label="Dialogue"
         >
+          <!-- Croix de fermeture (affichée uniquement lors d'une bulle à choix) -->
+          <button
+            id="bulle-fermer"
+            class="bulle-fermer est-cache"
+            type="button"
+            aria-label="Fermer"
+          >
+            ✕
+          </button>
+
           <div id="bulle-nom" class="bulle-nom"></div>
           <p id="bulle-texte" class="bulle-texte"></p>
-          <div class="bulle-pied">
+
+          <!-- Boutons d'options générés automatiquement pour les actions "choix" -->
+          <div id="bulle-choix" class="bulle-choix est-cache"></div>
+
+          <!-- Pied de bulle pour les dialogues classiques -->
+          <div id="bulle-pied" class="bulle-pied">
             <span id="bulle-compteur" class="bulle-compteur"></span>
             <button id="bulle-suivant" class="bulle-bouton" type="button">
               Suivant ▸
@@ -320,6 +501,17 @@
     <div id="indice-portrait" class="indice-portrait est-cache" aria-hidden="true">
       ← Glissez horizontalement ou tournez l'écran →
     </div>
+
+    <!-- Pastille "Indice" semi-transparente en bas à droite (scènes uniquement) -->
+    <button
+      id="bouton-indice"
+      class="bouton-indice"
+      type="button"
+      aria-label="Révéler les éléments cliquables de cette scène"
+      title="Révéler les zones cliquables"
+    >
+      <span aria-hidden="true">✹</span>
+    </button>
   </section>
 
   <!-- ======================================================================
@@ -368,6 +560,8 @@
   <!-- ICI TU PEUX MODIFIER : déclare ici chaque nouveau livre ajouté dans js/livres/ -->
   <script src="js/livres/zelda.js"></script>
   <script src="js/livres/harry-potter.js"></script>
+  <script src="js/livres/hunger-games.js"></script>
+  <script src="js/livres/royaume-champignon.js"></script>
 
   <!-- Moteur du site -->
   <script src="js/audio.js"></script>

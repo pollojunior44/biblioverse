@@ -18,6 +18,8 @@ window.enregistrerLivre({
   hauteurTranche: 0.88,
   couverture: "img/livres/harry-potter/couverture.png",
   couleurFondu: "#240c0c",
+  couleurBadgeGenre: "#9e2b25",   // Optionnel (si absent -> fond blanc, texte noir)
+  couleurMarquePage: "#9e2b25",   // Optionnel (si absent -> fond blanc, texte noir)
   transition: "fondu",
 
   /* Musique jouée dès la double page d'ouverture (se poursuit dans Gryffondor) */

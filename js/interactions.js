@@ -2,7 +2,8 @@
    FICHIER : js/interactions.js
    RÔLE    : Gère les actions au clic sur un élément/personnage d'une scène :
              - "son"        : bruitage court
-             - "dialogue"   : bulle multi-répliques placée au-dessus de la tête
+             - "dialogue"   : bulle multi-répliques placée au-dessus (ou à côté)
+             - "choix"      : bulle avec boutons de destination + croix en haut à droite
              - "info"       : fenêtre modale
              - "navigation" : aller vers une autre scène du livre actif
    ========================================================================== */
@@ -14,8 +15,10 @@ window.InteractionsManager = (function () {
 
   var repliquesEnCours = [];
   var indexReplique = 0;
+  var hauteurMaxDialogue = 0;
+  var modeChoix = false;
 
-  var bulleEl, bulleNomEl, bulleTexteEl, bulleCompteurEl, bulleSuivantEl;
+  var bulleEl, bulleFermerEl, bulleNomEl, bulleTexteEl, bulleChoixEl, bullePiedEl, bulleCompteurEl, bulleSuivantEl;
   var modaleFondEl, modaleTitreEl, modaleFigureEl, modaleImageEl, modaleTexteEl;
 
   /**
@@ -23,8 +26,11 @@ window.InteractionsManager = (function () {
    */
   function initialiser() {
     bulleEl = document.getElementById("bulle-dialogue");
+    bulleFermerEl = document.getElementById("bulle-fermer");
     bulleNomEl = document.getElementById("bulle-nom");
     bulleTexteEl = document.getElementById("bulle-texte");
+    bulleChoixEl = document.getElementById("bulle-choix");
+    bullePiedEl = document.getElementById("bulle-pied");
     bulleCompteurEl = document.getElementById("bulle-compteur");
     bulleSuivantEl = document.getElementById("bulle-suivant");
 
@@ -34,14 +40,33 @@ window.InteractionsManager = (function () {
     modaleImageEl = document.getElementById("modale-image");
     modaleTexteEl = document.getElementById("modale-texte");
 
+    if (bulleFermerEl) {
+      bulleFermerEl.addEventListener("click", function (evenement) {
+        evenement.stopPropagation();
+        fermerBulle();
+        fileActions = [];
+      });
+    }
+
     if (bulleSuivantEl) {
       bulleSuivantEl.addEventListener("click", function (evenement) {
         evenement.stopPropagation();
-        avancerDialogue();
+        if (modeChoix) {
+          fermerBulle();
+          fileActions = [];
+        } else {
+          avancerDialogue();
+        }
       });
     }
+
     if (bulleEl) {
-      bulleEl.addEventListener("click", avancerDialogue);
+      bulleEl.addEventListener("click", function () {
+        // En mode choix, on évite de fermer par erreur si on clique à côté d'un bouton
+        if (!modeChoix) {
+          avancerDialogue();
+        }
+      });
     }
 
     var boutonFermer = document.getElementById("modale-fermer");
@@ -69,6 +94,9 @@ window.InteractionsManager = (function () {
     // Recale la bulle si le visiteur tourne son téléphone ou redimensionne la fenêtre
     window.addEventListener("resize", function () {
       if (bulleEl && !bulleEl.classList.contains("est-cache")) {
+        if (!modeChoix) {
+          hauteurMaxDialogue = mesurerHauteurMaxDialogue();
+        }
         positionnerBullePresDuPersonnage();
       }
     });
@@ -108,6 +136,8 @@ window.InteractionsManager = (function () {
 
     if (action.type === "dialogue") {
       ouvrirDialogue(action.repliques || []);
+    } else if (action.type === "choix") {
+      ouvrirChoix(action);
     } else if (action.type === "info") {
       ouvrirModale(action);
     } else if (action.type === "navigation") {
@@ -120,18 +150,128 @@ window.InteractionsManager = (function () {
     }
   }
 
+  /**
+   * Mesure la hauteur maximale de la bulle sur toutes les répliques du dialogue.
+   * Ainsi, les bulles 1/2, 2/2... restent toutes ancrées au même endroit sans saut.
+   */
+  function mesurerHauteurMaxDialogue() {
+    if (!bulleEl || !repliquesEnCours.length) return 0;
+
+    var texteSauvegarde = bulleTexteEl.textContent;
+    var compteurSauvegarde = bulleCompteurEl.textContent;
+    var boutonSauvegarde = bulleSuivantEl.textContent;
+
+    var hauteurMax = 0;
+    var total = repliquesEnCours.length;
+
+    for (var i = 0; i < total; i++) {
+      bulleTexteEl.textContent = repliquesEnCours[i];
+      bulleCompteurEl.textContent = total > 1 ? (i + 1) + " / " + total : "";
+      bulleSuivantEl.textContent = i < total - 1 ? "Suivant ▸" : "Fermer";
+
+      if (bulleEl.offsetHeight > hauteurMax) {
+        hauteurMax = bulleEl.offsetHeight;
+      }
+    }
+
+    bulleTexteEl.textContent = texteSauvegarde;
+    bulleCompteurEl.textContent = compteurSauvegarde;
+    bulleSuivantEl.textContent = boutonSauvegarde;
+
+    return hauteurMax;
+  }
+
   function ouvrirDialogue(repliques) {
     if (!repliques.length) {
       executerActionSuivante();
       return;
     }
+
+    modeChoix = false;
+    bulleEl.classList.remove("est-choix");
+    if (bulleFermerEl) bulleFermerEl.classList.add("est-cache");
+    if (bullePiedEl) bullePiedEl.classList.remove("est-cache");
+    if (bulleChoixEl) {
+      bulleChoixEl.innerHTML = "";
+      bulleChoixEl.classList.add("est-cache");
+    }
+
     repliquesEnCours = repliques;
     indexReplique = 0;
     bulleNomEl.textContent = personnageActuel ? personnageActuel.nom : "";
     bulleEl.classList.remove("est-cache");
     afficherRepliqueCourante();
+    hauteurMaxDialogue = mesurerHauteurMaxDialogue();
     positionnerBullePresDuPersonnage();
     bulleSuivantEl.focus({ preventScroll: true });
+  }
+
+  /**
+   * Ouvre une bulle contenant une question, des boutons de choix et une croix en haut à droite.
+   */
+  function ouvrirChoix(action) {
+    var options = Array.isArray(action.options) ? action.options : [];
+    if (!options.length || !bulleChoixEl) {
+      executerActionSuivante();
+      return;
+    }
+
+    modeChoix = true;
+    hauteurMaxDialogue = 0;
+    bulleEl.classList.add("est-choix");
+
+    // Affiche la croix en haut à droite et masque le bouton du bas
+    if (bulleFermerEl) {
+      var texteFermeture = action.libelleFermer || "Fermer";
+      bulleFermerEl.setAttribute("aria-label", texteFermeture);
+      bulleFermerEl.title = texteFermeture;
+      bulleFermerEl.classList.remove("est-cache");
+    }
+    if (bullePiedEl) {
+      bullePiedEl.classList.add("est-cache");
+    }
+
+    bulleNomEl.textContent = action.titre || (personnageActuel ? personnageActuel.nom : "");
+    bulleTexteEl.textContent = action.texte || "";
+    bulleCompteurEl.textContent = "";
+
+    // Génère un bouton par destination/option proposée
+    bulleChoixEl.innerHTML = "";
+    options.forEach(function (option) {
+      var bouton = document.createElement("button");
+      bouton.type = "button";
+      bouton.className = "bulle-choix-bouton";
+      bouton.textContent = option.libelle || "Choisir";
+
+      bouton.addEventListener("click", function (evenement) {
+        evenement.stopPropagation();
+
+        // Bruitage optionnel lié au choix sélectionné
+        if (option.son) {
+          window.AudioManager.jouerSfx(option.son, {
+            continuerApresNavigation: Boolean(option.continuerApresNavigation)
+          });
+        }
+
+        fermerBulle();
+        fileActions = [];
+
+        if (option.vers && idLivreActuel) {
+          window.Router.allerVersScene(idLivreActuel, option.vers);
+        }
+      });
+
+      bulleChoixEl.appendChild(bouton);
+    });
+
+    bulleChoixEl.classList.remove("est-cache");
+    bulleEl.classList.remove("est-cache");
+    positionnerBullePresDuPersonnage();
+
+    var premierBouton = bulleChoixEl.querySelector(".bulle-choix-bouton");
+    if (premierBouton) {
+      premierBouton.focus({ preventScroll: true });
+    }
   }
 
   function afficherRepliqueCourante() {
@@ -173,8 +313,8 @@ window.InteractionsManager = (function () {
   }
 
   /**
-   * Place la bulle juste au-dessus de la tête du personnage (sans couvrir son visage).
-   * Si le haut du décor manque de place, décale la bulle à côté ou juste en dessous.
+   * Place la bulle au-dessus du personnage si toute la conversation y tient,
+   * sinon sur le côté (légèrement remontée) pour garder toutes les répliques au même endroit.
    */
   function positionnerBullePresDuPersonnage() {
     var scene = document.getElementById("scene");
@@ -184,7 +324,13 @@ window.InteractionsManager = (function () {
     var hauteurScene = scene.clientHeight;
     var largeurBulle = bulleEl.offsetWidth;
     var hauteurBulle = bulleEl.offsetHeight;
+    var hauteurReference = (!modeChoix && hauteurMaxDialogue > hauteurBulle)
+      ? hauteurMaxDialogue
+      : hauteurBulle;
+
     var marge = 12;
+    // Marge haute plus confortable pour ne pas coller la bulle au plafond ni à la barre du haut
+    var margeHaut = 52;
     var espacement = 10;
 
     var centreX = (personnageActuel.x / 100) * largeurScene;
@@ -210,34 +356,48 @@ window.InteractionsManager = (function () {
 
     // Position idéale : centrée horizontalement, juste au-dessus du sommet de la tête
     var gauche = centreX - largeurBulle / 2;
+    var hautTest = hautDuPerso - hauteurReference - espacement;
     var haut = hautDuPerso - hauteurBulle - espacement;
 
-    // Si le personnage est haut dans la scène et que la bulle toucherait le plafond :
-    // on la place à droite ou à gauche du personnage (jamais sur son visage)
-    if (haut < marge) {
+    // Si la réplique la plus longue ne tient pas au-dessus de la tête,
+    // on place toute la conversation sur le côté, légèrement remontée
+    if (hautTest < margeHaut) {
       var bordDroitPerso = centreX + largeurPerso / 2;
       var bordGauchePerso = centreX - largeurPerso / 2;
+      var hautCote = Math.max(margeHaut, hautDuPerso - Math.round(hauteurReference * 0.4));
 
       if (bordDroitPerso + espacement + largeurBulle <= largeurScene - marge) {
         gauche = bordDroitPerso + espacement;
-        haut = Math.max(marge, hautDuPerso);
+        haut = hautCote;
       } else if (bordGauchePerso - espacement - largeurBulle >= marge) {
         gauche = bordGauchePerso - espacement - largeurBulle;
-        haut = Math.max(marge, hautDuPerso);
+        haut = hautCote;
       } else {
         haut = Math.min(hauteurScene - hauteurBulle - marge, basDuPerso + espacement);
       }
     }
 
+    var plafond = Math.min(margeHaut, Math.max(marge, hauteurScene - hauteurBulle - marge));
     gauche = Math.max(marge, Math.min(gauche, largeurScene - largeurBulle - marge));
-    haut = Math.max(marge, Math.min(haut, hauteurScene - hauteurBulle - marge));
+    haut = Math.max(plafond, Math.min(haut, hauteurScene - hauteurBulle - marge));
 
     bulleEl.style.left = Math.round(gauche) + "px";
     bulleEl.style.top = Math.round(haut) + "px";
   }
 
   function fermerBulle() {
-    if (bulleEl) bulleEl.classList.add("est-cache");
+    modeChoix = false;
+    hauteurMaxDialogue = 0;
+    if (bulleEl) {
+      bulleEl.classList.remove("est-choix");
+      bulleEl.classList.add("est-cache");
+    }
+    if (bulleFermerEl) bulleFermerEl.classList.add("est-cache");
+    if (bullePiedEl) bullePiedEl.classList.remove("est-cache");
+    if (bulleChoixEl) {
+      bulleChoixEl.innerHTML = "";
+      bulleChoixEl.classList.add("est-cache");
+    }
   }
 
   function ouvrirModale(action) {

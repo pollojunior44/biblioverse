@@ -2,10 +2,12 @@
    FICHIER : js/librairie.js
    RÔLE    : Gère la librairie et le cycle de vie d'un livre :
              - Construction des étagères + lanterne magique vers "À propos"
+             - Poussières dorées légères (derrière les livres, coupées à l'ouverture)
+             - Liens externes (Instagram & formulaire de proposition)
              - Son book.mp3 au survol, au clic sur une tranche et à la fermeture de l'aperçu
              - Aperçu de couverture sans flash d'ancienne image + préchargement anticipé
              - Ouverture fluide + son page.mp3 + fondu vers la musique du livre
-             - Double page de titre + son page.mp3 sur "Tourner la page"
+             - Double page de titre ("Réalisé par :", "Proposé par :" + bouton Partager)
              - Marque-page "Fermer le livre" + retour en fondu de theme.mp3
    ========================================================================== */
 
@@ -13,10 +15,73 @@ window.LibrairieManager = (function () {
   var livreSelectionne = null;
   var dernierSonLivreMs = 0;
   var couverturesPrechargees = {};
+  var minuterieConfirmationPartage = null;
 
   var conteneurEtageresEl;
   var apercuFondEl, apercuImgEl, apercuTitreEl, apercuBoutonOuvrirEl;
   var voileEl, boutonFermerLivreEl, boutonTournerPageEl;
+  var boutonPartagerEl, confirmationPartageEl;
+
+  /**
+   * Synchronise les liens externes (Instagram et Google Forms) avec js/config.js.
+   */
+  function initialiserLiensExternes() {
+    var liens = (window.CONFIG && window.CONFIG.liens) || {};
+    var lienInstagramEl = document.getElementById("lien-instagram");
+    var lienProposerEl = document.getElementById("lien-proposer-livre");
+
+    if (lienInstagramEl && liens.instagram) {
+      lienInstagramEl.href = liens.instagram;
+    }
+    if (lienProposerEl && liens.formulaireProposition) {
+      lienProposerEl.href = liens.formulaireProposition;
+    }
+  }
+
+  /**
+   * Crée de légères poussières dorées flottantes dans un conteneur donné.
+   */
+  function remplirPoussieresDorees(conteneur, nombre) {
+    if (!conteneur) return;
+    conteneur.innerHTML = "";
+
+    var fragment = document.createDocumentFragment();
+    for (var i = 0; i < nombre; i++) {
+      var grain = document.createElement("span");
+      grain.className = "poussiere-oree";
+
+      var taille = (3.2 + Math.random() * 3.4).toFixed(1);
+      var gauche = (4 + Math.random() * 92).toFixed(1);
+      var haut = (8 + Math.random() * 86).toFixed(1);
+      var duree = (7.5 + Math.random() * 5.5).toFixed(1);
+      var delai = (-Math.random() * 12).toFixed(1); // Déjà en vol dès l'ouverture
+      var deriveX = ((Math.random() < 0.5 ? -1 : 1) * (6 + Math.random() * 12)).toFixed(0);
+      var opaciteMax = (0.55 + Math.random() * 0.35).toFixed(2);
+
+      grain.style.width = taille + "px";
+      grain.style.height = taille + "px";
+      grain.style.left = gauche + "%";
+      grain.style.top = haut + "%";
+      grain.style.setProperty("--duree", duree + "s");
+      grain.style.setProperty("--delai", delai + "s");
+      grain.style.setProperty("--derive-x", deriveX + "px");
+      grain.style.setProperty("--opacite-max", opaciteMax);
+
+      fragment.appendChild(grain);
+    }
+
+    conteneur.appendChild(fragment);
+  }
+
+  /**
+   * Initialise les poussières dorées de l'écran d'accueil, de la librairie et d'À propos.
+   */
+  function initialiserPoussieresAmbiantes() {
+    remplirPoussieresDorees(document.getElementById("poussieres-accueil-fond"), 12);
+    remplirPoussieresDorees(document.getElementById("poussieres-accueil"), 14);
+    remplirPoussieresDorees(document.getElementById("poussieres-librairie"), 16);
+    remplirPoussieresDorees(document.getElementById("poussieres-apropos"), 14);
+  }
 
   /**
    * Précharge silencieusement la couverture d'un livre dès le survol de sa tranche.
@@ -50,6 +115,96 @@ window.LibrairieManager = (function () {
   }
 
   /**
+   * Indique si le visiteur utilise un appareil mobile / tactile.
+   */
+  function estAppareilMobile() {
+    var tactile = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+    var uaMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "");
+    return Boolean(tactile || uaMobile);
+  }
+
+  /**
+   * Affiche brièvement la petite bulle "Lien copié !" au-dessus du bouton Partager.
+   */
+  function afficherConfirmationPartage(message) {
+    if (!confirmationPartageEl) return;
+    if (minuterieConfirmationPartage) {
+      clearTimeout(minuterieConfirmationPartage);
+    }
+    confirmationPartageEl.textContent = message || "Lien copié !";
+    confirmationPartageEl.classList.remove("est-cache");
+    minuterieConfirmationPartage = setTimeout(function () {
+      confirmationPartageEl.classList.add("est-cache");
+      minuterieConfirmationPartage = null;
+    }, 2200);
+  }
+
+  /**
+   * Copie un texte dans le presse-papiers (avec méthode de secours si besoin).
+   */
+  function copierTexteDansPressePapiers(texte) {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      navigator.clipboard.writeText(texte).then(
+        function () {
+          afficherConfirmationPartage("Lien copié !");
+        },
+        function () {
+          copierAvecZoneTemporaire(texte);
+        }
+      );
+    } else {
+      copierAvecZoneTemporaire(texte);
+    }
+  }
+
+  function copierAvecZoneTemporaire(texte) {
+    var zone = document.createElement("textarea");
+    zone.value = texte;
+    zone.setAttribute("readonly", "");
+    zone.style.position = "fixed";
+    zone.style.opacity = "0";
+    document.body.appendChild(zone);
+    zone.select();
+    try {
+      document.execCommand("copy");
+      afficherConfirmationPartage("Lien copié !");
+    } catch (erreur) {
+      afficherConfirmationPartage("Copiez l'adresse en haut");
+    }
+    document.body.removeChild(zone);
+  }
+
+  /**
+   * Partage le livre actuellement ouvert :
+   * - Sur téléphone : ouvre le menu de partage natif (WhatsApp, Instagram, SMS...)
+   * - Sur ordinateur (ou si le menu natif est indisponible) : copie le lien + "Lien copié !"
+   */
+  function partagerLivreActuel() {
+    if (!livreSelectionne) return;
+
+    var baseUrl = window.location.href.split("#")[0];
+    var urlLivre = baseUrl + "#/livre/" + livreSelectionne.id;
+    var titrePartage = livreSelectionne.titre + " — Biblioverse";
+    var textePartage = "Explore l'univers « " + livreSelectionne.titre + " » dans la bibliothèque magique Biblioverse :";
+
+    if (estAppareilMobile() && typeof navigator.share === "function") {
+      navigator
+        .share({
+          title: titrePartage,
+          text: textePartage,
+          url: urlLivre
+        })
+        .catch(function (erreur) {
+          // Si le visiteur ferme simplement la fenêtre de partage, on ne fait rien
+          if (erreur && erreur.name === "AbortError") return;
+          copierTexteDansPressePapiers(urlLivre);
+        });
+    } else {
+      copierTexteDansPressePapiers(urlLivre);
+    }
+  }
+
+  /**
    * Initialise les événements de la librairie, de la page À propos et des livres.
    */
   function initialiser() {
@@ -61,7 +216,11 @@ window.LibrairieManager = (function () {
     voileEl = document.getElementById("voile-transition");
     boutonFermerLivreEl = document.getElementById("bouton-fermer-livre");
     boutonTournerPageEl = document.getElementById("bouton-tourner-page");
+    boutonPartagerEl = document.getElementById("bouton-partager-livre");
+    confirmationPartageEl = document.getElementById("confirmation-partage");
 
+    initialiserLiensExternes();
+    initialiserPoussieresAmbiantes();
     construireEtageres();
 
     // Bouton "Retourner aux étagères" depuis la page À propos (sans bruit de page)
@@ -98,6 +257,11 @@ window.LibrairieManager = (function () {
       apercuBoutonOuvrirEl.addEventListener("click", ouvrirLivreDepuisApercu);
     }
 
+    // Bouton "Partager ce livre" dans le coin en bas à gauche de la double page
+    if (boutonPartagerEl) {
+      boutonPartagerEl.addEventListener("click", partagerLivreActuel);
+    }
+
     // Bouton "Tourner la page" sur la page de titre -> son de page + première scène
     if (boutonTournerPageEl) {
       boutonTournerPageEl.addEventListener("click", function () {
@@ -115,8 +279,8 @@ window.LibrairieManager = (function () {
   }
 
   /**
-   * Génère automatiquement les étagères et place la lueur magique sur la lanterne
-   * de la première étagère (à gauche du livre Zelda).
+   * Génère automatiquement les étagères, glisse un voile de poussières dorées
+   * DERRIÈRE les tranches des livres, et ajoute la lanterne sur la 1re étagère.
    */
   function construireEtageres() {
     if (!conteneurEtageresEl) return;
@@ -138,6 +302,13 @@ window.LibrairieManager = (function () {
       fondImg.alt = "Étagère de la librairie";
       fondImg.draggable = false;
       etagereEl.appendChild(fondImg);
+
+      // Poussières dorées dans les alcôves (placées derrière les livres grâce au z-index)
+      var poussieresEtagereEl = document.createElement("div");
+      poussieresEtagereEl.className = "poussieres-conteneur poussieres-etagere";
+      poussieresEtagereEl.setAttribute("aria-hidden", "true");
+      remplirPoussieresDorees(poussieresEtagereEl, 18);
+      etagereEl.appendChild(poussieresEtagereEl);
 
       // Sur la 1re étagère : rend la lanterne à gauche de Zelda lumineuse et cliquable
       if (e === 0) {
@@ -204,11 +375,13 @@ window.LibrairieManager = (function () {
   }
 
   /**
-   * Affiche l'aperçu de couverture (ratio 2:3) sans jamais laisser apparaître
-   * la couverture du livre précédent, puis précharge les scènes du livre.
+   * Affiche l'aperçu de couverture (ratio 2:3), coupe les poussières dorées
+   * et précharge les scènes du livre.
    */
   function ouvrirApercu(livre) {
     livreSelectionne = livre;
+    document.body.classList.add("apercu-ouvert");
+
     apercuTitreEl.textContent = livre.titre;
     apercuBoutonOuvrirEl.classList.remove("en-ouverture");
     apercuFondEl.classList.remove("est-en-sortie");
@@ -247,10 +420,12 @@ window.LibrairieManager = (function () {
   }
 
   /**
-   * Ferme l'aperçu silencieusement et vide l'image pour éviter tout flash au prochain clic.
+   * Ferme l'aperçu silencieusement et réactive les poussières si on est dans la librairie.
    */
   function fermerApercu() {
+    document.body.classList.remove("apercu-ouvert");
     if (!apercuFondEl) return;
+
     apercuFondEl.classList.add("est-cache");
     apercuFondEl.classList.remove("est-en-sortie");
     if (apercuBoutonOuvrirEl) {
@@ -295,6 +470,10 @@ window.LibrairieManager = (function () {
     livreSelectionne = livre;
     window.SceneManager.appliquerThemeLivre(livre);
 
+    if (confirmationPartageEl) {
+      confirmationPartageEl.classList.add("est-cache");
+    }
+
     var infoGenre = (window.CONFIG.genres && window.CONFIG.genres[livre.genre]) || { libelle: livre.genre };
     var libellePublic = (window.CONFIG.publics && window.CONFIG.publics[livre.publicConseille]) || livre.publicConseille || "";
 
@@ -316,6 +495,7 @@ window.LibrairieManager = (function () {
       haloTitreEl.classList.toggle("est-cache", !urlHalo);
     }
 
+    // 1. Mention "Réalisé par :" (toujours affichée, "IA" par défaut)
     var texteRealisePar = "IA";
     if (Array.isArray(livre.realisePar) && livre.realisePar.length > 0) {
       texteRealisePar = livre.realisePar.join(", ");
@@ -325,6 +505,25 @@ window.LibrairieManager = (function () {
     var realiseParEl = document.getElementById("livre-realise-par");
     if (realiseParEl) {
       realiseParEl.textContent = texteRealisePar;
+    }
+
+    // 2. Mention "Proposé par :" (affichée uniquement si proposePar est renseigné)
+    var texteProposePar = "";
+    if (Array.isArray(livre.proposePar) && livre.proposePar.length > 0) {
+      texteProposePar = livre.proposePar.join(", ").trim();
+    } else if (typeof livre.proposePar === "string" && livre.proposePar.trim() !== "") {
+      texteProposePar = livre.proposePar.trim();
+    }
+    var blocPropositionEl = document.getElementById("livre-proposition");
+    var proposeParEl = document.getElementById("livre-propose-par");
+    if (blocPropositionEl && proposeParEl) {
+      if (texteProposePar !== "") {
+        proposeParEl.textContent = texteProposePar;
+        blocPropositionEl.classList.remove("est-cache");
+      } else {
+        proposeParEl.textContent = "";
+        blocPropositionEl.classList.add("est-cache");
+      }
     }
 
     window.AudioManager.changerMusique(livre.musique || null);

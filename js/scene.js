@@ -4,6 +4,7 @@
              - Application du thème CSS propre au livre
              - Rappel flouté et assombri du décor autour de la scène (PC)
              - Plein écran vertical 100 % + panoramique glissable sur mobile
+             - Bouton Indice (✹) révélant brièvement tous les éléments cliquables
              - Attente du décodage de l'image avant l'apparition pour des
                transitions fluides même sur téléphone
              - Personnages illustrés ET zones cliquables directes sur le décor
@@ -14,11 +15,12 @@ window.SceneManager = (function () {
   var livresDejaPrecharges = {};
   var indicePortraitDejaAffiche = false;
   var numeroAffichage = 0;
+  var minuterieIndices = null;
 
-  var vueSceneEl, haloEl, wrapperEl, sceneEl, fondEl, couchePersosEl, badgeEl, loaderEl, indicePortraitEl;
+  var vueSceneEl, haloEl, wrapperEl, sceneEl, fondEl, couchePersosEl, badgeEl, loaderEl, indicePortraitEl, boutonIndiceEl;
 
   /**
-   * Initialise les références HTML et écoute le redimensionnement.
+   * Initialise les références HTML, le bouton Indice et écoute le redimensionnement.
    */
   function initialiser() {
     vueSceneEl = document.getElementById("vue-scene");
@@ -30,18 +32,67 @@ window.SceneManager = (function () {
     badgeEl = document.getElementById("badge-lieu");
     loaderEl = document.getElementById("loader-scene");
     indicePortraitEl = document.getElementById("indice-portrait");
+    boutonIndiceEl = document.getElementById("bouton-indice");
+
+    if (boutonIndiceEl) {
+      boutonIndiceEl.addEventListener("click", revelerIndices);
+    }
 
     window.addEventListener("resize", ajusterTailleScene);
     window.addEventListener("orientationchange", ajusterTailleScene);
   }
 
   /**
-   * Applique les variables CSS du thème d'un livre (couleurs, polices, marque-page).
+   * Fait scintiller brièvement tous les éléments cliquables (personnages et zones cachées)
+   * de la scène active pendant un peu plus de 2 secondes.
+   */
+  function revelerIndices() {
+    if (!couchePersosEl) return;
+
+    arreterIndices();
+
+    var elements = couchePersosEl.querySelectorAll(".personnage");
+    if (!elements.length) return;
+
+    // Force le redémarrage propre de l'animation même si on reclique rapidement
+    void couchePersosEl.offsetWidth;
+
+    elements.forEach(function (el) {
+      el.classList.add("indice-actif");
+    });
+
+    if (boutonIndiceEl) {
+      boutonIndiceEl.classList.add("en-lueur");
+    }
+
+    minuterieIndices = setTimeout(arreterIndices, 2250);
+  }
+
+  /**
+   * Coupe immédiatement le scintillement des indices.
+   */
+  function arreterIndices() {
+    if (minuterieIndices) {
+      clearTimeout(minuterieIndices);
+      minuterieIndices = null;
+    }
+    if (couchePersosEl) {
+      var actifs = couchePersosEl.querySelectorAll(".indice-actif");
+      actifs.forEach(function (el) {
+        el.classList.remove("indice-actif");
+      });
+    }
+    if (boutonIndiceEl) {
+      boutonIndiceEl.classList.remove("en-lueur");
+    }
+  }
+
+  /**
+   * Applique les variables CSS du thème d'un livre (couleurs et polices).
    */
   function appliquerThemeLivre(livre) {
     var racine = document.documentElement;
     var theme = livre.theme || {};
-    var infoGenre = (window.CONFIG.genres && window.CONFIG.genres[livre.genre]) || {};
 
     racine.style.setProperty("--livre-fond", theme.fond || "#1c1612");
     racine.style.setProperty("--livre-surface", theme.surface || "#f6efe2");
@@ -49,7 +100,6 @@ window.SceneManager = (function () {
     racine.style.setProperty("--livre-accent", theme.accent || "#c99a45");
     racine.style.setProperty("--livre-police-titre", theme.policeTitre || "var(--police-titre)");
     racine.style.setProperty("--livre-police-texte", theme.policeTexte || "var(--police-texte)");
-    racine.style.setProperty("--marque-page-couleur", infoGenre.couleurMarquePage || "#8b3a2b");
   }
 
   /**
@@ -189,6 +239,7 @@ window.SceneManager = (function () {
     numeroAffichage += 1;
     var idCourant = numeroAffichage;
 
+    arreterIndices();
     appliquerThemeLivre(livre);
     window.AudioManager.arreterTousLesSfx(false);
     window.InteractionsManager.toutFermer();
@@ -301,6 +352,7 @@ window.SceneManager = (function () {
       }
 
       bouton.addEventListener("click", function () {
+        arreterIndices();
         window.InteractionsManager.declencherActions(perso, livre.id);
       });
 
@@ -313,6 +365,7 @@ window.SceneManager = (function () {
     appliquerThemeLivre: appliquerThemeLivre,
     ajusterTailleScene: ajusterTailleScene,
     prechargerLivre: prechargerLivre,
-    afficherScene: afficherScene
+    afficherScene: afficherScene,
+    revelerIndices: revelerIndices
   };
 })();

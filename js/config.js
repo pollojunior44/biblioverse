@@ -1,8 +1,9 @@
 /* ==========================================================================
    FICHIER : js/config.js
    RÔLE    : Configuration GÉNÉRALE du site Biblioverse :
-             - Genres et couleurs de marque-page
-             - Publics conseillés
+             - Mode saisonnier (Noël activable/désactivable en un mot)
+             - Liens externes (Instagram & formulaire de proposition)
+             - Genres (libellés) & publics conseillés
              - Réglages des étagères (variantes d'images + emplacements en %)
              - Audio (musique librairie, sons livre/page, volumes) & transitions
              - Registre où chaque livre (js/livres/*.js) vient s'enregistrer
@@ -10,14 +11,24 @@
 
 window.CONFIG = {
 
-  /* === ICI TU PEUX MODIFIER : Genres et couleur du marque-page === */
+  /* === ICI TU PEUX MODIFIER : Décoration temporaire de Noël ===
+     Mets false après les fêtes pour retirer la guirlande "Joyeuses fêtes" de l'accueil */
+  modeNoel: true,
+
+  /* === ICI TU PEUX MODIFIER : Liens vers Instagram et le formulaire de proposition === */
+  liens: {
+    instagram: "https://www.instagram.com/biblioverse.io/",
+    formulaireProposition: "https://docs.google.com/forms/d/e/1FAIpQLSegB1xkBtEIFQ_w4VZ3YWlY3RUCeAESXRw90Yt-acqFFMRC-A/viewform"
+  },
+
+  /* === ICI TU PEUX MODIFIER : Genres affichés sur la page de titre === */
   genres: {
-    "jeu-video":    { libelle: "Jeu vidéo",    couleurMarquePage: "#2b6e52" },
-    "film":         { libelle: "Film",         couleurMarquePage: "#8c2d2d" },
-    "anime":        { libelle: "Animé",        couleurMarquePage: "#a84c82" },
-    "dessin-anime": { libelle: "Dessin animé", couleurMarquePage: "#b86b28" },
-    "serie":        { libelle: "Série",        couleurMarquePage: "#2e4e7e" },
-    "livre":        { libelle: "Livre",        couleurMarquePage: "#8c622b" }
+    "jeu-video":    { libelle: "Jeu vidéo" },
+    "film":         { libelle: "Film" },
+    "anime":        { libelle: "Animé" },
+    "dessin-anime": { libelle: "Dessin animé" },
+    "serie":        { libelle: "Série" },
+    "livre":        { libelle: "Livre" }
   },
 
   /* === ICI TU PEUX MODIFIER : Publics conseillés === */
@@ -36,27 +47,27 @@ window.CONFIG = {
     ],
 
     /* Emplacements des tranches (en % de l'image d'étagère) :
-       - x       : position horizontale (entre la lanterne à gauche et la plante à droite)
+       - x       : position horizontale (resserrée à 11 % d'écart entre la lanterne et la plante)
        - y       : haut du livre
        - hauteur : taille du livre (le bas du livre arrive à y + hauteur) */
     emplacements: [
-      // Rangée 1 (haut) -> bas du livre à 9 + 23 = 32 %
-      { x: 24, y: 9,  largeur: 12, hauteur: 23 },
-      { x: 38, y: 9,  largeur: 12, hauteur: 23 },
-      { x: 52, y: 9,  largeur: 12, hauteur: 23 },
-      { x: 66, y: 9,  largeur: 12, hauteur: 23 },
+      // Rangée 1 (haut) -> bas du livre aligné sur la planche (~31.7 % à 32 %)
+      { x: 25, y: 8.7,  largeur: 12, hauteur: 23 },
+      { x: 36, y: 9,    largeur: 12, hauteur: 23 },
+      { x: 47, y: 9,    largeur: 12, hauteur: 23 },
+      { x: 58, y: 10.3, largeur: 12, hauteur: 21.5 },
 
       // Rangée 2 (milieu) -> bas du livre à 39 + 23 = 62 %
-      { x: 24, y: 39, largeur: 12, hauteur: 23 },
-      { x: 38, y: 39, largeur: 12, hauteur: 23 },
-      { x: 52, y: 39, largeur: 12, hauteur: 23 },
-      { x: 66, y: 39, largeur: 12, hauteur: 23 },
+      { x: 25, y: 39, largeur: 12, hauteur: 23 },
+      { x: 36, y: 39, largeur: 12, hauteur: 23 },
+      { x: 47, y: 39, largeur: 12, hauteur: 23 },
+      { x: 58, y: 39, largeur: 12, hauteur: 23 },
 
       // Rangée 3 (bas) -> bas du livre à 69 + 23 = 92 %
-      { x: 24, y: 69, largeur: 12, hauteur: 23 },
-      { x: 38, y: 69, largeur: 12, hauteur: 23 },
-      { x: 52, y: 69, largeur: 12, hauteur: 23 },
-      { x: 66, y: 69, largeur: 12, hauteur: 23 }
+      { x: 25, y: 69, largeur: 12, hauteur: 23 },
+      { x: 36, y: 69, largeur: 12, hauteur: 23 },
+      { x: 47, y: 69, largeur: 12, hauteur: 23 },
+      { x: 58, y: 69, largeur: 12, hauteur: 23 }
     ]
   },
 
@@ -67,7 +78,7 @@ window.CONFIG = {
   },
 
   /* === ICI TU PEUX MODIFIER : Réglages audio ===
-     - volumeMusique : 0.42 = 42 % (monte à 0.48 ou descends à 0.38 selon ton oreille)
+     - volumeMusique : 0.42 = 42 %
      - volumeSfx     : 0.80 = 80 % (bruitages : livre, page, pas, cocotte...) */
   audio: {
     volumeMusique: 0.42,
